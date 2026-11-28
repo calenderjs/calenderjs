@@ -180,3 +180,20 @@ describe("Calendar.vue expose()", () => {
     expect(exposed.getElement()).toBe(getElement(w));
   });
 });
+
+describe("RFC-0053 mode prop 透传", () => {
+  it("mode prop 透传到底层 wsx-calendar property", () => {
+    const w = render({ mode: "readonly" });
+    const element = getElement(w) as HTMLElement & { mode?: string };
+    expect(element.mode).toBe("readonly");
+  });
+
+  it("mode prop 变化时同步到底层 property", async () => {
+    const w = render({ mode: "editable" });
+    const element = getElement(w) as HTMLElement & { mode?: string };
+    expect(element.mode).toBe("editable");
+
+    await w.setProps({ mode: "readonly" });
+    expect(element.mode).toBe("readonly");
+  });
+});

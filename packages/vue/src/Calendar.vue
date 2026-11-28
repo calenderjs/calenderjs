@@ -38,6 +38,7 @@ type WsxCalendarElement = HTMLElement & {
   events?: Event[];
   user?: User;
   eventTypeDefinitions?: unknown;
+  mode?: "readonly" | "editable";
   getEvents?: () => Event[];
   getEventDSL?: () => string | unknown | null;
   addEvent?: (event: Event) => boolean;
@@ -79,6 +80,9 @@ function syncProps() {
   if (props.user !== undefined) element.user = props.user;
   if (props.eventTypeDefinitions !== undefined) {
     element.eventTypeDefinitions = props.eventTypeDefinitions;
+  }
+  if (props.mode !== undefined) {
+    element.mode = props.mode;
   }
 }
 
@@ -130,6 +134,15 @@ watch(
   (eventTypeDefinitions) => {
     if (calendarRef.value && eventTypeDefinitions !== undefined) {
       calendarRef.value.eventTypeDefinitions = eventTypeDefinitions;
+    }
+  },
+);
+
+watch(
+  () => props.mode,
+  (mode) => {
+    if (calendarRef.value && mode !== undefined) {
+      calendarRef.value.mode = mode;
     }
   },
 );

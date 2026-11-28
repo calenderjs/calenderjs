@@ -1,6 +1,6 @@
 # RFC 0052: Demo readonly/editable mode toggle
 
-**Status:** Draft
+**Status:** Approved
 
 ## Summary
 
