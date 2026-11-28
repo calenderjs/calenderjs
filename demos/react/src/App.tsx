@@ -80,6 +80,9 @@ export default function App() {
   const [dslText, setDslText] = useState(DEFAULT_DSL);
   const [events, setEvents] = useState<Event[]>(DEFAULT_EVENTS);
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [calendarMode, setCalendarMode] = useState<"editable" | "readonly">(
+    "editable",
+  );
   const [currentView, setCurrentView] = useState<"month" | "week" | "day">(
     "month",
   );
@@ -497,6 +500,18 @@ export default function App() {
                     >
                       🔄 重置
                     </button>
+                    <button
+                      type="button"
+                      className="demo-feature-btn"
+                      data-testid="btn-toggle-mode"
+                      onClick={() =>
+                        setCalendarMode((prev) =>
+                          prev === "editable" ? "readonly" : "editable",
+                        )
+                      }
+                    >
+                      {calendarMode === "editable" ? "🔓 可编辑" : "🔒 只读"}
+                    </button>
                   </div>
                 </div>
                 {actionLog && (
@@ -554,6 +569,7 @@ export default function App() {
                   date={currentDate}
                   events={renderedEvents as any}
                   eventTypeDefinitions={compiledDataModel ? dslText : ""}
+                  mode={calendarMode}
                   onDateChange={handleDateChange}
                   onViewChange={handleViewChange}
                   onEventClick={handleEventClick}

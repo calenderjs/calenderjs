@@ -149,7 +149,6 @@
 ## Active
 
 - [ ] Implement RFC 0048: 新增 apps/calendarify：Google/Outlook 日历聚合管理应用（验证 calenderjs 生产可用性） (RFC 0048)
-- [ ] Implement RFC 0052: Demo readonly/editable mode toggle (RFC 0052)
 
 ## Done
 
@@ -204,6 +203,8 @@
 - [x] Implement RFC 0028: Agent-friendly skills for calenderjs usage (RFC 0028)
 - [x] Implement RFC 0054: Add root CONTRIBUTING.md, LICENSE, CODE_OF_CONDUCT.md, CHANGELOG.md (RFC 0054)
 - [x] Implement RFC 0053: Add mode prop to @calenderjs/vue (RFC 0053)
+- [x] Implement RFC 0052: Demo readonly/editable mode toggle (RFC 0052)
+
 
 
 
