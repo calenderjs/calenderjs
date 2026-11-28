@@ -135,3 +135,4 @@
 | 0051 | [calendarify 支持 iCloud/通用 CalDAV 日历源](rfc/pending/0051-calendarify-caldav-icloud.md) | Pending |
 | 0052 | [Demo readonly/editable mode toggle](rfc/0052-demo-mode-toggle.md) | Draft |
 | 0053 | [Add mode prop to @calenderjs/vue](rfc/0053-vue-mode-prop.md) | Draft |
+| 0054 | [Add root CONTRIBUTING.md, LICENSE, CODE_OF_CONDUCT.md, CHANGELOG.md](rfc/completed/0054-root-governance-files.md) | Implemented |
