@@ -1,6 +1,6 @@
 # RFC 0052: Demo readonly/editable mode toggle
 
-**Status:** Approved
+**Status:** Implemented
 
 ## Summary
 
@@ -28,6 +28,7 @@ RFC-0026 落地了 Calendar 的 `mode` attribute/property 和对应的拖拽拒�
 
 涉及文件：
 - `demos/react/src/App.tsx`：新增一个 `useState<"editable" | "readonly">("editable")` 状态 + 一个切换按钮（放在工具栏，对齐现有按钮风格），传给 `<Calendar mode={...} />`。
+- `demos/react/e2e/demo-mode-toggle.spec.ts`：新增 E2E 场景，按 AGENTS.md 要求覆盖本 RFC 的用户流程（P2：切换模式后拖拽行为相应改变）。
 
 ## Acceptance
 
@@ -35,3 +36,13 @@ RFC-0026 落地了 Calendar 的 `mode` attribute/property 和对应的拖拽拒�
 - 切到 readonly 后拖拽一个事件：视觉上能拖动，松手后弹回原位，不提交。
 - 切回 editable 后同样操作能正常提交。
 - 真实浏览器验证（遵循 RFC-0027 金科玉律）：关单前实际点击该控件并操作过，而非只凭代码推断。
+
+## 验收记录（实际跑过，非代码推断）
+
+- `demos/react/src/App.tsx` 新增 `calendarMode` state（`useState<"editable" | "readonly">("editable")`）、工具栏新增切换按钮（`data-testid="btn-toggle-mode"`，显示"🔓 可编辑"/"🔒 只读"），传给 `<Calendar mode={calendarMode} />`。
+- `pnpm --filter @calenderjs/demos-react typecheck/lint` 均通过；`pnpm --filter @calenderjs/demos-react test` 4/4 通过（无回归）。
+- 真实浏览器验证（`pnpm dev:react`，Chrome，默认 month 视图）：
+  - 点击切换按钮进入"只读"模式后拖拽"团队会议"事件：`event-update-denied` 正确触发，事件视觉上未移动。
+  - 再次点击按钮切回"可编辑"模式后同样拖拽操作：事件成功移动，显示"已更新事件: 团队会议"确认提示。
+- **E2E（P2，chromium）**：`demos/react/e2e/demo-mode-toggle.spec.ts` 新增场景覆盖同一用户流程（切换只读→拖拽被拒绝停留原位→切回可编辑→拖拽成功提交），1/1 通过。全量 chromium E2E 套件（56 个场景）重跑无回归，全部通过。测试针对 `pnpm build:e2e` 构建产物运行，不是 dev server——首次本地跑漏了这一步导致按钮 selector 找不到，重新 `build:e2e` 后通过。
+- 未修改 Calendar 组件本身语义，仅在 demo 层新增 UI 入口，符合 Non-goals。
