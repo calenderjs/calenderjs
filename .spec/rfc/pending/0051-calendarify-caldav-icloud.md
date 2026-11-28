@@ -1,6 +1,8 @@
 # RFC 0051: calendarify 支持 iCloud/通用 CalDAV 日历源
 
-**Status:** Pending
+**Status:** Rejected
+
+> **已迁移**：随 RFC-0048（→ `../calenderify` 仓库 RFC-0001）一并迁移，现为该仓库的 RFC-0004（`../calenderify/.spec/rfc/pending/0004-calendarify-caldav-icloud.md`）。标记 Rejected 是因为该项目不再属于本仓库范畴，不是因为设计被否决。
 
 ## Summary
 
