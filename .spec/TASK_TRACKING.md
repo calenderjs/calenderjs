@@ -203,6 +203,8 @@
 - [x] Implement RFC 0026: Calendar readonly/edit mode (RFC 0026)
 - [x] Implement RFC 0027: RFC-demo coverage golden rule (RFC 0027)
 - [x] Implement RFC 0028: Agent-friendly skills for calenderjs usage (RFC 0028)
+- [x] Implement RFC 0054: Add root CONTRIBUTING.md, LICENSE, CODE_OF_CONDUCT.md, CHANGELOG.md (RFC 0054)
+
 
 
 
