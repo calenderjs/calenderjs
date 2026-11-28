@@ -13,14 +13,15 @@
 具体空白：
 - 没有任何地方写"怎么 `pnpm add @calenderjs/calendar`，然后在非 React 项目（比如 Vue、原生 HTML）里直接用 `<wsx-calendar>` 标签"——而这其实是可行的，因为 calendar 包底层就是标准 Web Component，不依赖 React。
 - React 用法虽然 demo 里有，但没有抽成一份独立、agent 可以直接照抄的"最小可用代码"参考。
-- 没有一份"DSL 怎么写、EventRuntime 怎么接、mode/readonly（待 RFC-0026）怎么配"的速查文档。
+- 没有一份"DSL 怎么写、EventRuntime 怎么接、mode/readonly（RFC-0026，已 Implemented 并归档）怎么配"的速查文档。
 
 ## Goals
 
 - 新增 `skills/calenderjs-usage/SKILL.md`，覆盖：
   - 安装：`pnpm add @calenderjs/calendar`（WC 本体）、`@calenderjs/react`（React 封装，可选）。
-  - 原生/Vue/Angular 等场景：直接用 `<wsx-calendar>` 自定义元素 + property 赋值（`events`/`eventTypeDefinitions`/`eventRuntime`/`mode`），不需要任何框架封装。
+  - 原生/Angular 等无专属封装场景：直接用 `<wsx-calendar>` 自定义元素 + property 赋值（`events`/`eventTypeDefinitions`/`eventRuntime`/`mode`），不需要任何框架封装。
   - React 场景：`import { Calendar } from "@calenderjs/react"`，最小可用代码片段（对齐 demo 实际用法，不是臆造 API）。
+  - Vue 场景：`import { Calendar } from "@calenderjs/vue"`（RFC-0046 已落地的薄封装，对齐 `demos/vue` 实际用法），不是臆造 API，也不用再退回原生 `<wsx-calendar>`。
   - Event DSL 最小示例（抄 `demos/react/src/App.tsx` 里的 `DEFAULT_DSL`），以及 EventRuntime 怎么编译/接线。
   - 常见坑：SSR 场景的 isClient 占位（`packages/react/src/Calendar.tsx` 的 `isClient` 处理）、`eventDSL` 已废弃改用 `eventTypeDefinitions`。
 - Skill 文档保持和实际代码同步——这份文档本身也要被 RFC-0027 的"demo/文档先跑通再关单"纪律约束：写完先在一个空项目里实际跑一遍再关单，不是照代码推测。
@@ -28,7 +29,7 @@
 
 ## Non-goals
 
-- 不新增 Vue 专属适配包（`@calenderjs/vue` 之类）——现状就是原生 WC 天然兼容 Vue，文档只需要说清楚这点，不需要新写代码封装层。若未来确实需要 Vue 专属 ergonomics（如 Vue reactive props 自动双向绑定），另开 RFC。
+- 不新增或修改 `@calenderjs/vue` 本身的实现——RFC-0046 已经落地这个薄封装包，本 RFC 只负责在 skill 文档里准确描述它的用法，不碰 `packages/vue` 源码。
 - 不覆盖 RFC-0007（VS Code 插件/在线编辑器，已 Rejected）范畴的工具。
 - 不做成一个独立发布的 npm 包或网站，先落在仓库内 `skills/` 目录，是否对外单独发布是后续决策。
 - 不替代或重写 `docs/llm-guide.md`，只做好分工交叉引用。

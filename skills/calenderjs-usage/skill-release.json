@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "skillId": "calenderjs-usage",
+  "channel": "stable",
+  "version": "0.1.0",
+  "source": {
+    "repository": "https://github.com/calenderjs/calenderjs"
+  },
+  "updateManifestUrl": "https://raw.githubusercontent.com/calenderjs/calenderjs/main/skills/calenderjs-usage/skill-release.json"
+}
