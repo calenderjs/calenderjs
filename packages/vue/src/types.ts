@@ -7,4 +7,5 @@ export interface CalendarProps {
   events?: Event[];
   user?: User;
   eventTypeDefinitions?: string | unknown;
+  mode?: "readonly" | "editable";
 }

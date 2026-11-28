@@ -1,6 +1,6 @@
 # RFC 0053: Add mode prop to @calenderjs/vue
 
-**Status:** Draft
+**Status:** Implemented
 
 ## Summary
 
@@ -38,3 +38,11 @@ RFC-0026 把 `mode` attribute/property 加到了 `packages/calendar/src/Calendar
 - `packages/vue` typecheck/lint 通过。
 - 真实浏览器验证（遵循 RFC-0027 金科玉律）：`demos/vue`（如果有暴露 mode 的方式）或手动在浏览器控制台通过 Vue 组件 prop 设置 `mode="readonly"`，确认拖拽行为和 RFC-0026 验证过的 React/原生版本一致。
 - `skills/calenderjs-usage/SKILL.md` 更新后，Vue 用法示例和 React 示例在 `mode` 这块对等，不再需要 fallback workaround 说明。
+
+## 验收记录（实际跑过，非代码推断）
+
+- `packages/vue` 单测：11/11 通过（含本 RFC 新增 2 项：`mode` prop 透传、`mode` prop 变化时同步到底层 property）。
+- `packages/vue` typecheck（`vue-tsc --noEmit`）、lint（`eslint src`）均通过。
+- `skills/calenderjs-usage/SKILL.md` 的 Vue 示例（含 `mode`）通过临时 vitest 测试验证后已删除，未提交。
+- 真实浏览器验证（`pnpm --filter @calenderjs/demos-vue dev`，Chrome，demo 默认 month 视图，通过控制台在真实 Vue 组件管理的 `wsx-calendar` 元素上设置 `mode`）：`mode="readonly"` 下拖拽"团队会议"事件，`event-update-denied` 正确触发，事件视觉上未移动；切回 `mode="editable"` 后同样拖拽操作成功提交，显示"已更新事件: 团队会议"确认提示——与 RFC-0026 在 React/原生场景下验证过的行为一致。
+- `skills/calenderjs-usage/SKILL.md` 的 Vue 示例已更新，移除"已知缺口"段落和 fallback workaround，和 React 示例对等。

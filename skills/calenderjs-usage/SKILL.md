@@ -70,26 +70,13 @@ import { Calendar } from "@calenderjs/vue";
     :date="new Date()"
     :events="events"
     :event-type-definitions="dslText"
+    mode="editable"
     @event-click="(e) => console.log(e.detail.event)"
   />
 </template>
 ```
 
-**Known gap**: as of this writing, `@calenderjs/vue`'s `CalendarProps` (`packages/vue/src/types.ts`) only has `view`, `date`, `events`, `user`, `eventTypeDefinitions` — **no `mode` prop**. RFC-0026 added `mode` to the Web Component and the React wrapper but never to the Vue wrapper, which is a framework-neutrality gap (tracked, not yet fixed as of this skill's writing). If you need readonly mode in Vue today, fall back to the native property on the underlying element:
-
-```vue
-<script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { Calendar } from "@calenderjs/vue";
-
-const calRef = ref();
-onMounted(() => {
-  const el = calRef.value?.getElement?.();
-  if (el) el.mode = "readonly";
-});
-</script>
-<template><Calendar ref="calRef" view="month" /></template>
-```
+Props mirror the native properties, same as the React wrapper (`packages/vue/src/types.ts`'s `CalendarProps`), including `mode` (RFC-0053).
 
 ## Event DSL + EventRuntime
 
