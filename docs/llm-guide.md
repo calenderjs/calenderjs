@@ -3,6 +3,7 @@
 > **Purpose**: Machine-oriented repo map. Read this before making changes.
 > **Human overview**: [README.md](../README.md)
 > **Current sprint**: [.spec/TASK_TRACKING.md](../.spec/TASK_TRACKING.md)
+> **Not developing this repo?** If you're an agent integrating `@calenderjs/calendar` (or `@calenderjs/react`/`@calenderjs/vue`) into a *different* project, use [skills/calenderjs-usage/SKILL.md](../skills/calenderjs-usage/SKILL.md) instead — this guide is for working on CalenderJS itself.
 
 ---
 

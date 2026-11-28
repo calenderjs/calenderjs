@@ -1,6 +1,8 @@
 # CalenderJS
 
 > WSX 日历组件 + Event DSL monorepo。AI 代理请先读 docs/llm-guide.md，再读 .spec/TASK_TRACKING.md 了解当前 Sprint。
+>
+> **读者分野**：开发本仓（维护 calenderjs 本身）用 `docs/llm-guide.md`；**消费**本仓产出的包（在别的项目里用 `@calenderjs/calendar` 等）用 [skills/calenderjs-usage/SKILL.md](skills/calenderjs-usage/SKILL.md)。
 
 ## Essential (read first)
 
