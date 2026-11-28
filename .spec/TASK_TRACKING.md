@@ -146,10 +146,6 @@
 3. **RFC-0007**: VS Code 扩展 → Future
 4. **RFC-0003**: 多租户服务 → 规格在兄弟仓 `../site/.spec/rfc/`（本仓已移除正文）；Future / 勿实现
 
-## Active
-
-- [ ] Implement RFC 0048: 新增 apps/calendarify：Google/Outlook 日历聚合管理应用（验证 calenderjs 生产可用性） (RFC 0048)
-
 ## Done
 
 - [x] Implement RFC 0001: Event calendar DSL (RFC 0001)
@@ -204,6 +200,8 @@
 - [x] Implement RFC 0054: Add root CONTRIBUTING.md, LICENSE, CODE_OF_CONDUCT.md, CHANGELOG.md (RFC 0054)
 - [x] Implement RFC 0053: Add mode prop to @calenderjs/vue (RFC 0053)
 - [x] Implement RFC 0052: Demo readonly/editable mode toggle (RFC 0052)
+- [x] Implement RFC 0048: 新增 apps/calendarify：Google/Outlook 日历聚合 SaaS（验证 calenderjs 生产可用性 + 自助注册与订阅分级） (RFC 0048)
+
 
 
 

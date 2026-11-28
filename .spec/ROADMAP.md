@@ -129,10 +129,10 @@
 | 0045 | [官网 demo 同步事件编辑能力(RFC-0039/0044 (child of 0038)](rfc/completed/0045-site-demo-sync-event-editing.md) | Implemented |
 | 0046 | [新增 @calenderjs/vue 包与 demos/vue（验证框架中立设计）](rfc/completed/0046-vue-wrapper-package.md) | Implemented |
 | 0047 | [新增 demos/wsx 原生 Web Component 技术 demo](rfc/completed/0047-wsx-demo-app.md) | Implemented |
-| 0048 | [新增 apps/calendarify：Google/Outlook 日历聚合管理应用（验证 calenderjs 生产可用性）](rfc/0048-calendarify-prod-proof.md) | Draft |
-| 0049 | [calendarify 双向同步（webhook 订阅 + 冲突合并）](rfc/pending/0049-calendarify-bidirectional-sync.md) | Pending |
-| 0050 | [calendarify 多租户/团队共享日历与权限分级](rfc/pending/0050-calendarify-multi-tenant.md) | Pending |
-| 0051 | [calendarify 支持 iCloud/通用 CalDAV 日历源](rfc/pending/0051-calendarify-caldav-icloud.md) | Pending |
+| 0048 | [新增 apps/calendarify：Google/Outlook 日历聚合 SaaS（验证 calenderjs 生产可用性 + 自助注册与订阅分级）](rfc/rejected/0048-calendarify-prod-proof.md) | Rejected |
+| 0049 | [calendarify 双向同步（webhook 订阅 + 冲突合并）](rfc/pending/0049-calendarify-bidirectional-sync.md) | Rejected（已迁移至 ../calenderify RFC-0002） |
+| 0050 | [calendarify 多租户/团队共享日历与权限分级](rfc/pending/0050-calendarify-multi-tenant.md) | Rejected（已迁移至 ../calenderify RFC-0003） |
+| 0051 | [calendarify 支持 iCloud/通用 CalDAV 日历源](rfc/pending/0051-calendarify-caldav-icloud.md) | Rejected（已迁移至 ../calenderify RFC-0004） |
 | 0052 | [Demo readonly/editable mode toggle](rfc/completed/0052-demo-mode-toggle.md) | Implemented |
 | 0053 | [Add mode prop to @calenderjs/vue](rfc/completed/0053-vue-mode-prop.md) | Implemented |
 | 0054 | [Add root CONTRIBUTING.md, LICENSE, CODE_OF_CONDUCT.md, CHANGELOG.md](rfc/completed/0054-root-governance-files.md) | Implemented |

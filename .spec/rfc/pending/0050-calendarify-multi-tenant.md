@@ -1,6 +1,8 @@
 # RFC 0050: calendarify 多租户/团队共享日历与权限分级
 
-**Status:** Pending
+**Status:** Rejected
+
+> **已迁移**：随 RFC-0048（→ `../calenderify` 仓库 RFC-0001）一并迁移，现为该仓库的 RFC-0003（`../calenderify/.spec/rfc/pending/0003-calendarify-multi-tenant.md`）。标记 Rejected 是因为该项目不再属于本仓库范畴，不是因为设计被否决。
 
 ## Summary
 
