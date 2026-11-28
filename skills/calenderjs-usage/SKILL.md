@@ -1,11 +1,11 @@
 ---
 name: calenderjs-usage
-description: Use when a project wants to add CalenderJS's calendar component (`@calenderjs/calendar`, Web Component tag `<wsx-calendar>`) as a dependency — installing it, rendering it in React, Vue, or plain HTML, wiring an Event DSL and EventRuntime, or hitting SSR/property-vs-attribute issues. Not for developing CalenderJS itself (see this repo's own `docs/llm-guide.md` for that).
+description: Use when a project wants to add CalenderJS's calendar component (`@calenderjs/calendar`, Web Component tag `<wsx-calendar>`) as a dependency — installing it, rendering it in React, Vue, or plain HTML, wiring an Event DSL and EventRuntime, or hitting SSR/property-vs-attribute issues. Not for developing the CalenderJS repository itself.
 ---
 
 # calenderjs-usage
 
-Teaches an agent how to consume `@calenderjs/calendar` and its framework wrappers in **another** project. This is not about developing CalenderJS itself.
+Teaches an agent how to consume `@calenderjs/calendar` and its framework wrappers as dependencies in your own project. This is not about developing CalenderJS itself.
 
 ## Install
 
@@ -36,9 +36,9 @@ All three ship from the same monorepo version (currently `0.3.1`) and stay in lo
 <wsx-calendar></wsx-calendar>
 ```
 
-Properties come from `packages/calendar/src/Calendar.wsx`'s `observedAttributes` + paired getter/setters: `view`, `date`, `events`, `user`, `mode`, `eventTypeDefinitions` (use this, not the deprecated `eventDSL` alias), `eventRuntime`.
+Supported properties: `view`, `date`, `events`, `user`, `mode`, `eventTypeDefinitions` (use this, not the deprecated `eventDSL` alias), `eventRuntime`.
 
-`mode="readonly"` blocks drag/resize/keyboard edits at the update-request gate: the drag gesture still visually tracks the pointer, but releasing it is rejected and the event snaps back (no separate confirmation UI needed — this is intentional, see RFC-0026).
+`mode="readonly"` blocks drag/resize/keyboard edits: the drag gesture still visually tracks the pointer, but releasing it is rejected and the event snaps back to its original position (this is intentional, not a bug — there's no separate confirmation UI needed).
 
 ## React usage
 
@@ -55,7 +55,7 @@ import { Calendar } from "@calenderjs/react";
 />
 ```
 
-Props mirror the native properties 1:1 (`packages/react/src/Calendar.tsx`'s `CalendarProps`). The wrapper lazy-registers the Web Component on mount and guards against SSR — see **SSR** below.
+Props mirror the native properties 1:1. The wrapper lazy-registers the Web Component on mount and guards against SSR — see **SSR** below.
 
 ## Vue usage
 
@@ -76,7 +76,7 @@ import { Calendar } from "@calenderjs/vue";
 </template>
 ```
 
-Props mirror the native properties, same as the React wrapper (`packages/vue/src/types.ts`'s `CalendarProps`), including `mode` (RFC-0053).
+Props mirror the native properties, same as the React wrapper, including `mode`.
 
 ## Event DSL + EventRuntime
 
@@ -98,7 +98,7 @@ behavior:
   draggable: true
 ```
 
-Compile it and build a runtime (mirrors `demos/react/src/App.tsx`):
+Compile it and build a runtime:
 
 ```ts
 import { parseEventDSL, EventDSLCompiler } from "@calenderjs/event-dsl";
@@ -115,6 +115,6 @@ Without an `eventRuntime`, the calendar still renders events but skips DSL-drive
 
 ## Common pitfalls
 
-- **SSR**: the React (and Vue) wrapper defers registering the Web Component until mount, guarded by an `isClient` flag (`packages/react/src/Calendar.tsx`). Don't call `document.createElement("wsx-calendar")` or set DOM properties during server rendering — wait for the client-mount effect, which the wrappers already do for you.
+- **SSR**: the React (and Vue) wrapper defers registering the Web Component until mount, guarded by an internal client-only flag. Don't call `document.createElement("wsx-calendar")` or set DOM properties during server rendering — wait for the client-mount effect, which the wrappers already do for you.
 - **`eventDSL` is deprecated.** Use `eventTypeDefinitions` — same shape (string DSL, parsed AST, or array of ASTs), same resulting behavior; `eventDSL` is kept only for backward compatibility and may be removed later.
 - **Attributes vs. properties**: only `view`, `date`, `events`, `user`, `mode` are real observed HTML attributes (so `<wsx-calendar view="week">` works as markup). `eventTypeDefinitions` and `eventRuntime` are property-only — you must set them in JS/a framework binding, not as an HTML attribute string.
