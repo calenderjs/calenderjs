@@ -1,6 +1,6 @@
 # Why: main
 
-<!-- reasongraph:v1 generated 2026-11-27 — review before sharing; edit freely, edits are preserved -->
+<!-- reasongraph:v1 generated 2026-11-29 — review before sharing; edit freely, edits are preserved -->
 
 ## Intent
 Maintain the calendar project’s architecture map and RFC records, improve demo coverage and agent-facing usage guidance, and document a WeekView rendering defect that prevents interactions across most day columns.
@@ -773,3 +773,30 @@ Status: discussed
 Touches: `.spec/rfc/completed/0012-calendar-plugin-mechanism.md`
 
 The archived RFC records built-in plugin imports and acceptance evidence for unit, cross-framework demo, and browser validation. New plugin code reached 96.29% branch coverage; calendar tests passed 153 tests across 17 files, WSX and Vue E2E each passed 12 tests across Chromium and WebKit, and React E2E passed 55 Chromium tests.
+
+### 用版本标签触发 CI npm 发布
+Status: directed
+Touches: `.spec/rfc/0055-npm-release-workflow.md`
+
+RFC 将发布触发条件定为推送符合 `v*.*.*` 格式的 Git 标签。CI 从标签解析版本号并写入待发布包的 `package.json`，避免依赖未定义的版本递增步骤。
+
+Considered/rejected: 不采用合并到 main 自动发布或仅手动触发的方式。
+Risk: 标签版本与仓库版本或包版本不一致时，可能发布错误版本。
+
+### 让 CI 直接发布 npm 包并保留 qingniao 本地流程
+Status: discussed
+Touches: `.spec/rfc/0055-npm-release-workflow.md`, `qingniao.config.json`, `package.json`
+
+RFC 将 CI 发布路径设计为直接调用 npm 或 pnpm 发布命令，使用仓库中的 npm 凭据；本地 `pnpm release` 仍由 qingniao 处理。qingniao 要求显式人工授权，因此不适合作为无人值守的 CI 发布器。
+
+Considered/rejected: 不在 CI 中调用带有自动授权参数的 qingniao 命令，以免绕过其人工授权约束。
+Risk: CI 直接发布可能未复用 qingniao 的跳过已存在版本等策略；RFC 将具体发布命令留待实现时核对。
+Reviewer attention: 确认各发布包的版本写入和发布命令覆盖 monorepo 的现有发布策略。
+
+### 保持 RFC-0055 为 Draft，待批准后再实现发布工作流
+Status: discussed
+Touches: `.spec/rfc/0055-npm-release-workflow.md`, `.github/workflows/release.yml`
+
+RFC-0055 记录了标签触发、从标签写入版本和直接发布的设计，但仍有版本是否提交回 main 的细节未定。工作流文件尚未实现，RFC 保持 Draft。
+
+Reviewer attention: 确认 CI 写入的版本是否需要提交回 main，再批准实现。
