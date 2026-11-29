@@ -7,3 +7,10 @@ site/.wsx-press
 pnpm-lock.yaml
 *.tsbuildinfo
 *.wsx
+
+# Tool-owned state — not source, not meant to be reformatted
+.issuegraph
+.reasongraph
+.impeccable
+.birdify
+.mcp.json
