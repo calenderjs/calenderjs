@@ -1,6 +1,6 @@
 # Why: main
 
-<!-- reasongraph:v1 generated 2026-11-27 — review before sharing; edit freely, edits are preserved -->
+<!-- reasongraph:v1 generated 2026-11-29 — review before sharing; edit freely, edits are preserved -->
 
 ## Intent
 Maintain the calendar project’s architecture map and RFC records, improve demo coverage and agent-facing usage guidance, and document a WeekView rendering defect that prevents interactions across most day columns.
