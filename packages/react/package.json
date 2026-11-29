@@ -2,6 +2,16 @@
   "name": "@calenderjs/react",
   "version": "0.3.1",
   "description": "React wrapper for @calenderjs/calendar Web Component",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

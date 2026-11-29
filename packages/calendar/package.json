@@ -2,6 +2,16 @@
   "name": "@calenderjs/calendar",
   "version": "0.3.1",
   "description": "Calendar 组件 - 基于 WSX 框架构建的事件日历组件",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/calendar"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/calendar#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

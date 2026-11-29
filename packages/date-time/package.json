@@ -2,6 +2,16 @@
   "name": "@calenderjs/date-time",
   "version": "0.3.1",
   "description": "CalenderJS 日期时间工具函数库 - 提供统一的日期和时间处理工具",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/date-time"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/date-time#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

@@ -2,6 +2,16 @@
   "name": "@calenderjs/react-event-editor",
   "version": "0.3.1",
   "description": "React Event DSL editor powered by Monaco and @calenderjs/monaco-event-dsl",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/react-event-editor"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/react-event-editor#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

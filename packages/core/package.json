@@ -2,6 +2,16 @@
   "name": "@calenderjs/core",
   "version": "0.3.1",
   "description": "CalenderJS 核心日历组件库 - 基于 Web Components",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
