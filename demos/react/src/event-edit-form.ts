@@ -1,7 +1,8 @@
 import type { Event } from "@calenderjs/event-model";
 import type { JSONSchema } from "@calenderjs/event-model";
 
-export type SchemaFieldControl = "text" | "number" | "checkbox" | "select" | "readonly";
+export type SchemaFieldControl =
+  "text" | "number" | "checkbox" | "select" | "readonly";
 
 export interface SchemaField {
   name: string;
@@ -38,7 +39,9 @@ export function isLocalTimeEditable(
   eventTimeZone?: string,
   browserTimeZone?: string,
 ): boolean {
-  return Boolean(eventTimeZone && browserTimeZone && eventTimeZone === browserTimeZone);
+  return Boolean(
+    eventTimeZone && browserTimeZone && eventTimeZone === browserTimeZone,
+  );
 }
 
 export function formatDateTimeLocal(value: Date | string | undefined): string {
@@ -63,7 +66,12 @@ export function parseNumberField(value: string): number | undefined {
 
 export function eventWithDraft(
   event: Event,
-  draft: { title: string; startTime: string; endTime: string; data: Record<string, unknown> },
+  draft: {
+    title: string;
+    startTime: string;
+    endTime: string;
+    data: Record<string, unknown>;
+  },
 ): Event {
   const startTime = parseDateTimeLocal(draft.startTime);
   const endTime = parseDateTimeLocal(draft.endTime);

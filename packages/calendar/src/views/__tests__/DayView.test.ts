@@ -386,7 +386,9 @@ describe("DayView 组件", () => {
       dayView.addEventListener("slot-click", slotHandler);
 
       const shadowRoot = dayView.shadowRoot;
-      const hourCell = shadowRoot?.querySelector(".day-view-hour-cell") as HTMLElement;
+      const hourCell = shadowRoot?.querySelector(
+        ".day-view-hour-cell",
+      ) as HTMLElement;
       expect(hourCell).toBeTruthy();
 
       hourCell.click();
@@ -416,12 +418,16 @@ describe("DayView 组件", () => {
       dayView.addEventListener("event-update-request", updateHandler);
 
       const shadowRoot = dayView.shadowRoot;
-      const eventElem = shadowRoot?.querySelector(".day-view-event") as HTMLElement;
+      const eventElem = shadowRoot?.querySelector(
+        ".day-view-event",
+      ) as HTMLElement;
       expect(eventElem).toBeTruthy();
       expect(eventElem.hasAttribute("draggable")).toBe(false);
       expect(eventElem.classList.contains("draggable")).toBe(true);
 
-      eventElem.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+      eventElem.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+      );
       await waitForDOMUpdate();
 
       expect(updateHandler).toHaveBeenCalledTimes(1);
@@ -445,7 +451,9 @@ describe("DayView 组件", () => {
       await waitForComponentInit(dayView);
 
       const shadowRoot = dayView.shadowRoot;
-      const handle = shadowRoot?.querySelector(".day-view-resize-handle") as HTMLElement;
+      const handle = shadowRoot?.querySelector(
+        ".day-view-resize-handle",
+      ) as HTMLElement;
       expect(handle).toBeTruthy();
     });
 
@@ -461,7 +469,7 @@ describe("DayView 组件", () => {
             title: `批量事件 ${i}`,
             startTime: new Date(2024, 0, 15, hour, 0, 0),
             endTime: new Date(2024, 0, 15, hour, 30, 0),
-          })
+          }),
         );
       }
 
@@ -485,10 +493,10 @@ describe("DayView 组件", () => {
       body.dispatchEvent(new Event("scroll"));
       await waitForDOMUpdate();
 
-      const scrolledDOMElements = shadowRoot.querySelectorAll(".day-view-event");
+      const scrolledDOMElements =
+        shadowRoot.querySelectorAll(".day-view-event");
       expect(scrolledDOMElements.length).toBeLessThan(manyEvents.length);
       expect(scrolledDOMElements.length).toBeGreaterThan(0);
     });
   });
 });
-

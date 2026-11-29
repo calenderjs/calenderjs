@@ -101,7 +101,10 @@ describe("Calendar.vue props → property 同步", () => {
 describe("Calendar.vue expose()", () => {
   it("setView/setDate/goToToday 写入底层元素", () => {
     const w = render();
-    const element = getElement(w) as HTMLElement & { view?: string; date?: Date };
+    const element = getElement(w) as HTMLElement & {
+      view?: string;
+      date?: Date;
+    };
     const exposed = w.vm as unknown as {
       setView: (v: "month" | "week" | "day") => void;
       setDate: (d: Date | string) => void;
@@ -171,7 +174,10 @@ describe("Calendar.vue expose()", () => {
     expect(exposed.proposeEventUpdate(fakeEvent)).toBe(true);
     expect(element.proposeEventUpdate).toHaveBeenCalledWith(fakeEvent);
     expect(exposed.canPerformAction("editable", fakeEvent)).toBe(true);
-    expect(element.canPerformAction).toHaveBeenCalledWith("editable", fakeEvent);
+    expect(element.canPerformAction).toHaveBeenCalledWith(
+      "editable",
+      fakeEvent,
+    );
   });
 
   it("getElement 返回底层 DOM 元素", () => {

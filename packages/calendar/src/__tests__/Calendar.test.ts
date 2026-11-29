@@ -560,7 +560,10 @@ name: 会议
 
     it("应该支持 getEvents() 获取当前事件", async () => {
       calendar = document.createElement("wsx-calendar") as Calendar;
-      calendar.events = [createTestEvent({ id: "e-1" }), createTestEvent({ id: "e-2" })];
+      calendar.events = [
+        createTestEvent({ id: "e-1" }),
+        createTestEvent({ id: "e-2" }),
+      ];
       container.appendChild(calendar);
       await waitForComponentInit(calendar);
 
@@ -572,12 +575,17 @@ name: 会议
 
     it("应该支持 getEventDSL() 和 getEventTypeDefinitions() 获取定义", async () => {
       calendar = document.createElement("wsx-calendar") as Calendar;
-      calendar.eventTypeDefinitions = "event_type Meeting { field topic: string }";
+      calendar.eventTypeDefinitions =
+        "event_type Meeting { field topic: string }";
       container.appendChild(calendar);
       await waitForComponentInit(calendar);
 
-      expect(calendar.getEventDSL()).toBe("event_type Meeting { field topic: string }");
-      expect(calendar.getEventTypeDefinitions()).toBe("event_type Meeting { field topic: string }");
+      expect(calendar.getEventDSL()).toBe(
+        "event_type Meeting { field topic: string }",
+      );
+      expect(calendar.getEventTypeDefinitions()).toBe(
+        "event_type Meeting { field topic: string }",
+      );
     });
 
     it("应该支持 addEvent() 手动添加新事件并触发校验与派发", async () => {
@@ -588,11 +596,16 @@ name: 会议
       const createHandler = vi.fn();
       calendar.addEventListener("event-create", createHandler);
 
-      const newEvent = createTestEvent({ id: "manual-add-1", title: "手动事件" });
+      const newEvent = createTestEvent({
+        id: "manual-add-1",
+        title: "手动事件",
+      });
       const success = calendar.addEvent(newEvent);
       expect(success).toBe(true);
       expect(createHandler).toHaveBeenCalledTimes(1);
-      expect(createHandler.mock.calls[0][0].detail.event.id).toBe("manual-add-1");
+      expect(createHandler.mock.calls[0][0].detail.event.id).toBe(
+        "manual-add-1",
+      );
     });
   });
 
@@ -603,7 +616,9 @@ name: 会议
       await waitForComponentInit(calendar);
 
       const shadowRoot = calendar.shadowRoot!;
-      const viewContainer = shadowRoot.querySelector(".calendar-view-container");
+      const viewContainer = shadowRoot.querySelector(
+        ".calendar-view-container",
+      );
       expect(viewContainer).toBeTruthy();
       expect(viewContainer?.getAttribute("data-view")).toBe("month");
     });
@@ -614,27 +629,37 @@ name: 会议
       await waitForComponentInit(calendar);
 
       const shadowRoot = calendar.shadowRoot!;
-      const viewContainer = shadowRoot.querySelector(".calendar-view-container");
+      const viewContainer = shadowRoot.querySelector(
+        ".calendar-view-container",
+      );
 
       // 切换到周视图
       calendar.view = "week";
-      expect(viewContainer?.classList.contains("view-transitioning")).toBe(true);
+      expect(viewContainer?.classList.contains("view-transitioning")).toBe(
+        true,
+      );
       expect(calendar.currentView).toBe("week");
 
       // 等待过渡完成
       await new Promise((resolve) => setTimeout(resolve, 200));
-      expect(viewContainer?.classList.contains("view-transitioning")).toBe(false);
+      expect(viewContainer?.classList.contains("view-transitioning")).toBe(
+        false,
+      );
       expect(viewContainer?.getAttribute("data-view")).toBe("week");
       expect(shadowRoot.querySelector("wsx-week-view")).toBeTruthy();
       expect(shadowRoot.querySelector("wsx-month-view")).toBeNull();
 
       // 切换到日视图
       calendar.view = "day";
-      expect(viewContainer?.classList.contains("view-transitioning")).toBe(true);
+      expect(viewContainer?.classList.contains("view-transitioning")).toBe(
+        true,
+      );
       expect(calendar.currentView).toBe("day");
 
       await new Promise((resolve) => setTimeout(resolve, 200));
-      expect(viewContainer?.classList.contains("view-transitioning")).toBe(false);
+      expect(viewContainer?.classList.contains("view-transitioning")).toBe(
+        false,
+      );
       expect(viewContainer?.getAttribute("data-view")).toBe("day");
       expect(shadowRoot.querySelector("wsx-day-view")).toBeTruthy();
       expect(shadowRoot.querySelector("wsx-week-view")).toBeNull();

@@ -436,7 +436,9 @@ describe("WeekView 组件", () => {
       weekView.addEventListener("slot-click", slotHandler);
 
       const shadowRoot = weekView.shadowRoot;
-      const hourCell = shadowRoot?.querySelector(".week-view-hour-cell") as HTMLElement;
+      const hourCell = shadowRoot?.querySelector(
+        ".week-view-hour-cell",
+      ) as HTMLElement;
       expect(hourCell).toBeTruthy();
 
       hourCell.click();
@@ -466,12 +468,16 @@ describe("WeekView 组件", () => {
       weekView.addEventListener("event-update-request", updateHandler);
 
       const shadowRoot = weekView.shadowRoot;
-      const eventElem = shadowRoot?.querySelector(".week-view-event") as HTMLElement;
+      const eventElem = shadowRoot?.querySelector(
+        ".week-view-event",
+      ) as HTMLElement;
       expect(eventElem).toBeTruthy();
       expect(eventElem.classList.contains("draggable")).toBe(true);
 
       // 模拟键盘下键（延后 1 小时）
-      eventElem.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+      eventElem.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+      );
       await waitForDOMUpdate();
 
       expect(updateHandler).toHaveBeenCalledTimes(1);
@@ -495,7 +501,9 @@ describe("WeekView 组件", () => {
       await waitForComponentInit(weekView);
 
       const shadowRoot = weekView.shadowRoot;
-      const handle = shadowRoot?.querySelector(".week-view-resize-handle") as HTMLElement;
+      const handle = shadowRoot?.querySelector(
+        ".week-view-resize-handle",
+      ) as HTMLElement;
       expect(handle).toBeTruthy();
     });
 
@@ -523,7 +531,8 @@ describe("WeekView 组件", () => {
       await waitForComponentInit(weekView);
 
       const shadowRoot = weekView.shadowRoot;
-      const initialRenderedCount = shadowRoot?.querySelectorAll(".week-view-event").length || 0;
+      const initialRenderedCount =
+        shadowRoot?.querySelectorAll(".week-view-event").length || 0;
 
       // 70 个事件单日超过 15 个阈值，初始仅渲染视口范围，明显少于 70
       expect(initialRenderedCount).toBeLessThan(70);
@@ -533,14 +542,17 @@ describe("WeekView 组件", () => {
       const body = shadowRoot?.querySelector(".week-view-body") as HTMLElement;
       expect(body).toBeTruthy();
       Object.defineProperty(body, "scrollTop", { value: 650, writable: true });
-      Object.defineProperty(body, "clientHeight", { value: 400, writable: true });
+      Object.defineProperty(body, "clientHeight", {
+        value: 400,
+        writable: true,
+      });
       body.dispatchEvent(new Event("scroll"));
       await waitForDOMUpdate();
 
-      const afterScrollCount = shadowRoot?.querySelectorAll(".week-view-event").length || 0;
+      const afterScrollCount =
+        shadowRoot?.querySelectorAll(".week-view-event").length || 0;
       expect(afterScrollCount).toBeLessThan(70);
       expect(afterScrollCount).toBeGreaterThan(0);
     });
   });
 });
-

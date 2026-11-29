@@ -1,5 +1,9 @@
 import "@calenderjs/calendar";
-import { EventDetailPluginRegistry, appointmentPlugin, defaultPlugin } from "@calenderjs/calendar";
+import {
+  EventDetailPluginRegistry,
+  appointmentPlugin,
+  defaultPlugin,
+} from "@calenderjs/calendar";
 import type { Event as CalendarEvent } from "@calenderjs/event-model";
 
 type WsxCalendarElement = HTMLElement & {
@@ -42,7 +46,9 @@ const dialogTitleInput = document.getElementById(
 ) as HTMLInputElement;
 const errorEl = document.getElementById("edit-error") as HTMLParagraphElement;
 const saveBtn = document.getElementById("edit-save-btn") as HTMLButtonElement;
-const cancelBtn = document.getElementById("edit-cancel-btn") as HTMLButtonElement;
+const cancelBtn = document.getElementById(
+  "edit-cancel-btn",
+) as HTMLButtonElement;
 
 let editingEventId: string | null = null;
 let events: CalendarEvent[] = INITIAL_EVENTS;
@@ -95,7 +101,9 @@ calendar.addEventListener("event-click", (e: Event) => {
 calendar.addEventListener("event-update", (e: Event) => {
   const updated = (e as CustomEvent<{ event: CalendarEvent }>).detail.event;
   setEvents(
-    events.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)),
+    events.map((item) =>
+      item.id === updated.id ? { ...item, ...updated } : item,
+    ),
   );
   log(`已更新事件: ${updated.title}`);
   closeEditDialog();

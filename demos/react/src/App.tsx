@@ -213,7 +213,6 @@ export default function App() {
         color: renderedEvent.color,
         icon: renderedEvent.icon,
       });
-
     });
 
     setValidationResults(results);
@@ -240,7 +239,8 @@ export default function App() {
   const handleEventEditRequest = (e: CustomEvent<{ event: Event }>) => {
     setEditingEvent(e.detail.event);
     setCanEditEvent(
-      calendarRef.current?.canPerformAction("editable", e.detail.event) ?? false,
+      calendarRef.current?.canPerformAction("editable", e.detail.event) ??
+        false,
     );
     setEditError("");
   };

@@ -16,9 +16,15 @@ export default defineConfig(({ command, mode }) => {
   // 开发模式下指向源码，实现热重载
   const devAliases: AliasOptions = isDev
     ? {
-        "@calenderjs/calendar": path.resolve(rootDir, "packages/calendar/src/index.ts"),
+        "@calenderjs/calendar": path.resolve(
+          rootDir,
+          "packages/calendar/src/index.ts",
+        ),
         "@calenderjs/core": path.resolve(rootDir, "packages/core/src/index.ts"),
-        "@calenderjs/event-model": path.resolve(rootDir, "packages/event-model/src/index.ts"),
+        "@calenderjs/event-model": path.resolve(
+          rootDir,
+          "packages/event-model/src/index.ts",
+        ),
         "@calenderjs/vue": path.resolve(rootDir, "packages/vue/src/index.ts"),
       }
     : {};
@@ -33,7 +39,9 @@ export default defineConfig(({ command, mode }) => {
         },
       }),
       // calendar 包源码是 .wsx，开发模式走源码别名时需要这个插件转译
-      ...(isDev ? [wsx({ debug: false, jsxFactory: "jsx", jsxFragment: "Fragment" })] : []),
+      ...(isDev
+        ? [wsx({ debug: false, jsxFactory: "jsx", jsxFragment: "Fragment" })]
+        : []),
     ],
     resolve: { alias: { ...baseAliases, ...devAliases } },
     server: { port: DEMO_DEV_PORT, strictPort: true, open: true },

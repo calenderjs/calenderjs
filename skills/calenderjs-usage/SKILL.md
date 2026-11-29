@@ -26,11 +26,11 @@ All three ship from the same monorepo version (currently `0.3.1`) and stay in lo
   import "@calenderjs/calendar";
 
   const cal = document.querySelector("wsx-calendar");
-  cal.view = "month";                 // "month" | "week" | "day"
+  cal.view = "month"; // "month" | "week" | "day"
   cal.date = new Date();
   cal.events = [/* Event[] */];
   cal.eventTypeDefinitions = dslTextOrAST;
-  cal.mode = "editable";              // "editable" | "readonly", default "editable"
+  cal.mode = "editable"; // "editable" | "readonly", default "editable"
 </script>
 
 <wsx-calendar></wsx-calendar>
@@ -52,7 +52,7 @@ import { Calendar } from "@calenderjs/react";
   eventTypeDefinitions={dslText}
   mode="editable"
   onEventClick={(e) => console.log(e.detail.event)}
-/>
+/>;
 ```
 
 Props mirror the native properties 1:1. The wrapper lazy-registers the Web Component on mount and guards against SSR — see **SSR** below.
@@ -88,8 +88,7 @@ name: "Team Meeting"
 fields:
   - attendees: list of email, required
   - location: string
-validate:
-  attendees.count between 1 and 50
+validate: attendees.count between 1 and 50
 display:
   color: "#4285f4"
   icon: "meeting"

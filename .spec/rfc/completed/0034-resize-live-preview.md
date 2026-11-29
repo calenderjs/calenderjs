@@ -27,6 +27,7 @@
 ## Design
 
 涉及文件：
+
 - `packages/calendar/src/views/WeekView.wsx`：`handleResizeMouseDown` 改用 RFC-0031 引擎，补实时预览状态。
 - `packages/calendar/src/views/DayView.wsx`：同款改动。
 - 依赖 `packages/calendar/src/utils/pointer-drag.ts`（RFC-0031）。

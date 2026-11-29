@@ -28,6 +28,7 @@
 ## Design
 
 涉及文件：
+
 - `packages/calendar/src/views/WeekView.wsx`：替换 `handleDragStart`/`handleDragEnd`/`handleDragOver`/`handleDrop`，改为基于 RFC-0031 `startPointerDrag` 的新实现；移除事件框上的 `draggable`/`onDragStart`/`onDragEnd`，hour-cell 上移除 `onDragOver`/`onDrop`。
 - 依赖 `packages/calendar/src/utils/pointer-drag.ts`（RFC-0031 产出）。
 - 拖拽中的视觉反馈：维护一个临时状态（如 `@state draggingPreview`）记录当前预览位置，渲染时若存在预览状态则用预览位置覆盖实际数据位置。

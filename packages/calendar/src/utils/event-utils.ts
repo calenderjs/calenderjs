@@ -18,7 +18,10 @@ export function expandRecurringEvents(events: Event[]): Event[] {
         const instances = generateRecurringInstances(event, event.recurring);
         result.push(...instances);
       } catch (e) {
-        console.warn(`Failed to generate recurring instances for event ${event.id}:`, e);
+        console.warn(
+          `Failed to generate recurring instances for event ${event.id}:`,
+          e,
+        );
         result.push(event);
       }
     } else {

@@ -27,6 +27,7 @@
 ## Design
 
 涉及文件：
+
 - `packages/calendar/src/views/DayView.wsx`：替换现有 `handleDragStart`/`handleDragEnd`/`handleDragOver`/`handleDrop`（约 376 行起）为基于 RFC-0031 引擎的实现。
 - 依赖 `packages/calendar/src/utils/pointer-drag.ts`（RFC-0031）。
 - 实现模式参考 RFC-0032 在 WeekView 的落地方式，保持两个视图的拖拽代码风格一致。

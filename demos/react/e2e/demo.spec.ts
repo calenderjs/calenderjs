@@ -1,17 +1,30 @@
-import { test, expect, openDemo, replaceDSL, validDSL, eventSelector } from "./fixtures";
+import {
+  test,
+  expect,
+  openDemo,
+  replaceDSL,
+  validDSL,
+  eventSelector,
+} from "./fixtures";
 
 test("E01 默认 DSL 经真实编辑器与日历显示两条事件", async ({ page }) => {
   await openDemo(page);
   await expect(page.getByText("✓ 团队会议", { exact: true })).toBeVisible();
   await expect(page.getByText("✓ 客户演示", { exact: true })).toBeVisible();
-  await expect(page.locator(eventSelector).first()).toHaveCSS("background-color", "rgb(66, 133, 244)");
+  await expect(page.locator(eventSelector).first()).toHaveCSS(
+    "background-color",
+    "rgb(66, 133, 244)",
+  );
 });
 
 test("E04 有效 DSL 更新日历颜色", async ({ page }) => {
   await openDemo(page);
   await replaceDSL(page, validDSL.replace("#4285f4", "#ff0000"));
   await expect(page.locator(eventSelector)).toHaveCount(2);
-  await expect(page.locator(eventSelector).first()).toHaveCSS("background-color", "rgb(255, 0, 0)");
+  await expect(page.locator(eventSelector).first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 0, 0)",
+  );
 });
 
 test("E05 语法错误清空结果，修复与清空输入均可恢复", async ({ page }) => {
@@ -30,10 +43,17 @@ test("E05 语法错误清空结果，修复与清空输入均可恢复", async (
 
 test("E06 业务规则拒绝更新验证状态，但保留已有事件", async ({ page }) => {
   await openDemo(page);
-  await replaceDSL(page, validDSL.replace("between 1 and 50", "between 2 and 50"));
+  await replaceDSL(
+    page,
+    validDSL.replace("between 1 and 50", "between 2 and 50"),
+  );
   await expect(page.locator(eventSelector)).toHaveCount(2);
-  await expect(page.locator(eventSelector).filter({ hasText: "团队会议" })).toHaveCount(1);
-  await expect(page.locator(eventSelector).filter({ hasText: "客户演示" })).toHaveCount(1);
+  await expect(
+    page.locator(eventSelector).filter({ hasText: "团队会议" }),
+  ).toHaveCount(1);
+  await expect(
+    page.locator(eventSelector).filter({ hasText: "客户演示" }),
+  ).toHaveCount(1);
   await expect(page.getByText(/✗ 客户演示/)).toBeVisible();
   await replaceDSL(page, validDSL);
   await expect(page.locator(eventSelector)).toHaveCount(2);
@@ -50,10 +70,17 @@ test("E07 数据 schema 拒绝事件，修复后恢复", async ({ page }) => {
   await expect(page.locator(eventSelector)).toHaveCount(2);
 });
 
-for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]]) {
-  test(`P1 ${label}视图编辑标题、时间和 DSL 数据后同步到日历`, async ({ page }) => {
+for (const [label, view] of [
+  ["月", "month"],
+  ["周", "week"],
+  ["日", "day"],
+]) {
+  test(`P1 ${label}视图编辑标题、时间和 DSL 数据后同步到日历`, async ({
+    page,
+  }) => {
     await openDemo(page);
-    if (label !== "月") await page.getByRole("button", { name: label, exact: true }).click();
+    if (label !== "月")
+      await page.getByRole("button", { name: label, exact: true }).click();
     const event = page.locator(`.${view}-view-event`, { hasText: "团队会议" });
     await event.dblclick();
     await expect(page.getByTestId("event-edit-dialog")).toBeVisible();
@@ -64,19 +91,36 @@ for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]])
     await page.getByTestId("btn-save-edit").click();
 
     await expect(page.getByTestId("event-edit-dialog")).toHaveCount(0);
-    await expect(page.getByText(`✓ RFC 0040 ${label}视图`, { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(`✓ RFC 0040 ${label}视图`, { exact: true }),
+    ).toBeVisible();
     const updated = await page.locator("wsx-calendar").evaluate((element) => {
-      const calendar = element as HTMLElement & { getEvents: () => Array<Event & { startTime: Date; endTime: Date }> };
-      const item = calendar.getEvents().find((current) => current.id === "event-1");
+      const calendar = element as HTMLElement & {
+        getEvents: () => Array<Event & { startTime: Date; endTime: Date }>;
+      };
+      const item = calendar
+        .getEvents()
+        .find((current) => current.id === "event-1");
       if (!item) throw new Error("找不到已更新事件");
       return {
         title: item.title,
-        start: new Date(item.startTime).getHours() + ":" + String(new Date(item.startTime).getMinutes()).padStart(2, "0"),
-        end: new Date(item.endTime).getHours() + ":" + String(new Date(item.endTime).getMinutes()).padStart(2, "0"),
+        start:
+          new Date(item.startTime).getHours() +
+          ":" +
+          String(new Date(item.startTime).getMinutes()).padStart(2, "0"),
+        end:
+          new Date(item.endTime).getHours() +
+          ":" +
+          String(new Date(item.endTime).getMinutes()).padStart(2, "0"),
         location: item.data?.location,
       };
     });
-    expect(updated).toEqual({ title: `RFC 0040 ${label}视图`, start: "10:30", end: "11:30", location: "新会议室" });
+    expect(updated).toEqual({
+      title: `RFC 0040 ${label}视图`,
+      start: "10:30",
+      end: "11:30",
+      location: "新会议室",
+    });
   });
 }
 
@@ -95,8 +139,12 @@ test("P0 校验拒绝保留草稿且不改 host event", async ({ page }) => {
   await expect(start).toHaveValue("2026-09-07T05:00");
   await expect(page.getByText("✓ 团队会议", { exact: true })).toBeVisible();
   const startHour = await page.locator("wsx-calendar").evaluate((element) => {
-    const calendar = element as HTMLElement & { getEvents: () => Array<Event & { startTime: Date }> };
-    return new Date(calendar.getEvents().find((item) => item.id === "event-1")!.startTime).getHours();
+    const calendar = element as HTMLElement & {
+      getEvents: () => Array<Event & { startTime: Date }>;
+    };
+    return new Date(
+      calendar.getEvents().find((item) => item.id === "event-1")!.startTime,
+    ).getHours();
   });
   expect(startHour).toBe(10);
 });
@@ -110,17 +158,18 @@ test("P2 editable false 时整个弹窗只读且不提供保存按钮", async ({
   await expect(page.getByTestId("input-edit-title")).toBeDisabled();
   await expect(page.getByTestId("input-edit-start-time")).toBeDisabled();
   await expect(page.getByTestId("btn-save-edit")).toHaveCount(0);
-  await expect(page.getByText("当前事件不可编辑", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("当前事件不可编辑", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("✓ 团队会议", { exact: true })).toBeVisible();
 });
 
 test("P2 JSON Schema 数字、布尔、枚举和可选空值正确保存", async ({ page }) => {
   await openDemo(page);
-  const typedFieldsDSL = validDSL
-    .replace(
-      "  - location: string",
-      "  - location: string\n  - participantLimit: number, default: 8\n  - remote: boolean, default: true\n  - urgency: enum(low,high), default: low",
-    );
+  const typedFieldsDSL = validDSL.replace(
+    "  - location: string",
+    "  - location: string\n  - participantLimit: number, default: 8\n  - remote: boolean, default: true\n  - urgency: enum(low,high), default: low",
+  );
   await replaceDSL(page, typedFieldsDSL);
   await page.locator(".month-view-event", { hasText: "团队会议" }).dblclick();
 
@@ -150,7 +199,9 @@ test("P2 JSON Schema 数字、布尔、枚举和可选空值正确保存", async
   expect(data).not.toHaveProperty("location");
 });
 
-test("P2 缺少 data 的 host event 仍可打开编辑并显示未设置字段", async ({ page }) => {
+test("P2 缺少 data 的 host event 仍可打开编辑并显示未设置字段", async ({
+  page,
+}) => {
   await openDemo(page);
   await page.locator("wsx-calendar").evaluate((element) => {
     const event = {
@@ -177,7 +228,9 @@ test("P2 缺少 data 的 host event 仍可打开编辑并显示未设置字段",
   await expect(page.getByTestId("event-data-location")).toHaveValue("");
 });
 
-test("P2 DSL 编译失败时 stale host event 可显示无 schema 草稿", async ({ page }) => {
+test("P2 DSL 编译失败时 stale host event 可显示无 schema 草稿", async ({
+  page,
+}) => {
   await openDemo(page);
   await replaceDSL(page, "type: ???");
   await page.locator("wsx-calendar").evaluate((element) => {
@@ -210,7 +263,12 @@ test("P1 时区不匹配时开始和结束时间只读", async ({ page }) => {
     const event = calendar.getEvents().find((item) => item.id === "event-1");
     if (!event) throw new Error("找不到测试事件");
     event.timeZone = "Asia/Tokyo";
-    element.dispatchEvent(new CustomEvent("event-edit-request", { detail: { event }, bubbles: true }));
+    element.dispatchEvent(
+      new CustomEvent("event-edit-request", {
+        detail: { event },
+        bubbles: true,
+      }),
+    );
   });
 
   await expect(page.getByTestId("input-edit-start-time")).toBeDisabled();
@@ -255,7 +313,9 @@ test("功能演示：DSL生成事件、重复事件、时段点击、键盘调�
   await expect(actionLog).toContainText(
     "已添加连续 5 天重复事件: 每日站会(重复)",
   );
-  await expect(page.getByText("✓ 每日站会(重复)", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("✓ 每日站会(重复)", { exact: true }),
+  ).toBeVisible();
 
   // 2b. 验证月视图 "+1 更多" 严格位于当天单元格内部且可点击展开/收起
   const todayCell = page.locator(".month-view-cell.today");
@@ -277,7 +337,9 @@ test("功能演示：DSL生成事件、重复事件、时段点击、键盘调�
 
   // 2c. 单击不打开编辑；双击打开内联编辑栏 (RFC-0039)，修改标题并保存
   const editInput = page.getByTestId("input-edit-title");
-  const teamMeeting = todayCell.locator(".month-view-event", { hasText: "团队会议" });
+  const teamMeeting = todayCell.locator(".month-view-event", {
+    hasText: "团队会议",
+  });
   await teamMeeting.click();
   await expect(editInput).toBeHidden();
   await teamMeeting.dblclick();
@@ -345,7 +407,11 @@ test("E32 月视图事件可聚焦，Enter 打开编辑", async ({ page }) => {
   await expect(editInput).toBeVisible();
 });
 
-for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]]) {
+for (const [label, view] of [
+  ["月", "month"],
+  ["周", "week"],
+  ["日", "day"],
+]) {
   test(`E33 ${label}视图双击打开编辑时输入框带出原标题`, async ({ page }) => {
     await openDemo(page);
     await page.getByRole("button", { name: label, exact: true }).click();
@@ -358,7 +424,9 @@ for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]])
   });
 }
 
-test("点击事件，详情面板通过 @calenderjs/calendar 的 appointmentPlugin 展示翻译后的字段（RFC-0012）", async ({ page }) => {
+test("点击事件，详情面板通过 @calenderjs/calendar 的 appointmentPlugin 展示翻译后的字段（RFC-0012）", async ({
+  page,
+}) => {
   await openDemo(page);
   await page.locator(".month-view-event", { hasText: "团队会议" }).click();
   const panel = page.getByTestId("demo-detail-panel");
@@ -367,4 +435,3 @@ test("点击事件，详情面板通过 @calenderjs/calendar 的 appointmentPlug
   await expect(panel).toContainText("地点");
   await expect(panel).toContainText("会议室 A");
 });
-

@@ -427,7 +427,10 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
         element.removeEventListener("date-change", handleDateChange);
         element.removeEventListener("view-change", handleViewChange);
         element.removeEventListener("event-click", handleEventClick);
-        element.removeEventListener("event-edit-request", handleEventEditRequest);
+        element.removeEventListener(
+          "event-edit-request",
+          handleEventEditRequest,
+        );
         element.removeEventListener("date-double-click", handleDateDoubleClick);
         element.removeEventListener("event-create", handleEventCreate);
         element.removeEventListener("event-update", handleEventUpdate);

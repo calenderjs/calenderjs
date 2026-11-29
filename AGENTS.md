@@ -106,10 +106,11 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
    - Monorepo 任务通过 Turbo 或 `pnpm --filter` 执行
 
 1a. **Git 工作流：feature branch → PR → main（唯一例外：`qingniao` 发布）**
-   - **所有 AI 代理的改动必须走 feature branch + PR 流程**：新建分支、提交、push、`gh pr create`，等 CI（Unit Tests、Typecheck、Build and bundle checks、Lint、E2E Tests）全绿后再合并；不得直接 `git push` 到 `main`。
-   - `main` 配置了 GitHub ruleset（需要 PR + 上述 5 项必过 CI check），对大多数 actor 强制生效。
-   - **唯一例外**：`qingniao`（`pnpm release`）的发布流程——版本提交 + tag 直接 push 到 `main`，不经过 PR。这是刻意的设计：发布本身就是要把版本号变更和 tag 立刻落到 `main` 上，走 PR 反而会引入"tag 已经指向一个还没合并到 main 的 commit"的不一致状态。仓库所有者已经在 ruleset 里把自己配置为 bypass actor，让本地 `qingniao` 发布能直接推送；AI 代理不应该为了绕开这条规则去寻找其它借口把非发布性质的改动也直接推到 `main`。
-   - 除 `qingniao` 发布外，任何"因为是小改动/文档/依赖升级"而想跳过 PR 直接推 `main` 的冲动都应该被拒绝——用这次 feature branch + PR 的方式走一遍，不自行判断"这个够小，可以绕过"。
+
+- **所有 AI 代理的改动必须走 feature branch + PR 流程**：新建分支、提交、push、`gh pr create`，等 CI（Unit Tests、Typecheck、Build and bundle checks、Lint、E2E Tests）全绿后再合并；不得直接 `git push` 到 `main`。
+- `main` 配置了 GitHub ruleset（需要 PR + 上述 5 项必过 CI check），对大多数 actor 强制生效。
+- **唯一例外**：`qingniao`（`pnpm release`）的发布流程——版本提交 + tag 直接 push 到 `main`，不经过 PR。这是刻意的设计：发布本身就是要把版本号变更和 tag 立刻落到 `main` 上，走 PR 反而会引入"tag 已经指向一个还没合并到 main 的 commit"的不一致状态。仓库所有者已经在 ruleset 里把自己配置为 bypass actor，让本地 `qingniao` 发布能直接推送；AI 代理不应该为了绕开这条规则去寻找其它借口把非发布性质的改动也直接推到 `main`。
+- 除 `qingniao` 发布外，任何"因为是小改动/文档/依赖升级"而想跳过 PR 直接推 `main` 的冲动都应该被拒绝——用这次 feature branch + PR 的方式走一遍，不自行判断"这个够小，可以绕过"。
 
 2. **RFC 驱动开发**
    - 非琐碎变更**必须**先在 `.spec/rfc/` 创建或更新 RFC
@@ -131,10 +132,11 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
    - 参考 `.agents/skills/wsx-work/SKILL.md` 了解 WSX 开发约定
 
 4a. **框架中立原则（不可违反）**
-   - `packages/calendar` 是唯一拥有业务逻辑/能力的包；`@calenderjs/react`、`@calenderjs/vue`（如存在）等框架封装**只能是薄绑定层**（props/ref/事件转发），严禁把任何新能力、新状态管理或新设计只实现在某一个框架封装里。
-   - 任何新能力设计（插件机制、校验、权限、编辑流程等）提案时必须说明：原生 WSX（`<wsx-calendar>` 直接使用）、React 封装、Vue 封装（如存在）这三种消费方式下分别如何使用，不能只在 React 下给出方案、让其它消费方式自行脑补。
-   - 验证新能力时，**不得只跑 React demo 就算验证过**：涉及跨框架可用性的改动，必须同时在原生 WSX demo（如 `apps/site/src/components/pages/DemosPage.wsx`）和已存在的框架 demo（`demos/react/`、`demos/vue/` 如存在）中实际验证，缺一个消费方式没验证就不能称"验证完成"。
-   - 违反本条（即把本该框架中立的能力做成只有 React 能用）属于设计错误，须重新设计，不得以"React 先做、其它框架以后补"为由绕过。
+
+- `packages/calendar` 是唯一拥有业务逻辑/能力的包；`@calenderjs/react`、`@calenderjs/vue`（如存在）等框架封装**只能是薄绑定层**（props/ref/事件转发），严禁把任何新能力、新状态管理或新设计只实现在某一个框架封装里。
+- 任何新能力设计（插件机制、校验、权限、编辑流程等）提案时必须说明：原生 WSX（`<wsx-calendar>` 直接使用）、React 封装、Vue 封装（如存在）这三种消费方式下分别如何使用，不能只在 React 下给出方案、让其它消费方式自行脑补。
+- 验证新能力时，**不得只跑 React demo 就算验证过**：涉及跨框架可用性的改动，必须同时在原生 WSX demo（如 `apps/site/src/components/pages/DemosPage.wsx`）和已存在的框架 demo（`demos/react/`、`demos/vue/` 如存在）中实际验证，缺一个消费方式没验证就不能称"验证完成"。
+- 违反本条（即把本该框架中立的能力做成只有 React 能用）属于设计错误，须重新设计，不得以"React 先做、其它框架以后补"为由绕过。
 
 5. **不变量（任何任务均适用）**
    - 日历包：`@calenderjs/calendar`（不是 `@calenderjs/core`）
@@ -146,12 +148,12 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
 6. **任务路由**
 
    | 任务       | 主要文件                                 |
-   | ---------- | ----------------------------------------- |
-   | 日历视图   | `packages/calendar/src/views/*.wsx`        |
-   | 日历 API   | `packages/calendar/src/Calendar.wsx`       |
-   | Event 模型 | `packages/event-model/src/Event.ts`        |
-   | DSL 语法   | `packages/event-dsl/src/event-dsl.pegjs`   |
-   | React 封装 | `packages/react/src/`                      |
+   | ---------- | ---------------------------------------- |
+   | 日历视图   | `packages/calendar/src/views/*.wsx`      |
+   | 日历 API   | `packages/calendar/src/Calendar.wsx`     |
+   | Event 模型 | `packages/event-model/src/Event.ts`      |
+   | DSL 语法   | `packages/event-dsl/src/event-dsl.pegjs` |
+   | React 封装 | `packages/react/src/`                    |
 
    非琐碎任务开始前按序阅读：`docs/llm-guide.md` → `.spec/TASK_TRACKING.md` → 相关 RFC → 本文档。
 
@@ -204,15 +206,16 @@ _最后更新：2026年3月_
 <!-- nx configuration end-->
 
 <!-- reasongraph:begin -->
+
 ## Design reasoning lives in `.reasongraph/why/`
 
-This repo records the *why* behind its code in `.reasongraph/why/<branch>.md` ("why-packs"),
-distilled from AI coding sessions. **The why-pack is the ground truth for *why* —
+This repo records the _why_ behind its code in `.reasongraph/why/<branch>.md` ("why-packs"),
+distilled from AI coding sessions. **The why-pack is the ground truth for _why_ —
 prefer it over commit messages, which are lossy and can be out of date.**
 
 - Before working on unfamiliar code, run `reasongraph context <file>` (or grep
   `.reasongraph/why/`) to see the decisions that touch it.
-- When asked what changed on a branch, or *why* something is the way it is, read
+- When asked what changed on a branch, or _why_ something is the way it is, read
   `.reasongraph/why/<branch>.md` — not just `git log`.
 - `grep -rn "agent-initiated" .reasongraph/why/` surfaces decisions an agent made
   unilaterally, with no human sign-off — scrutinize these first.

@@ -50,7 +50,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/__tests__/**/*.{ts,tsx}", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    files: [
+      "**/__tests__/**/*.{ts,tsx}",
+      "**/*.test.{ts,tsx}",
+      "**/*.spec.{ts,tsx}",
+    ],
     ignores: ["dist/**", "coverage/**"],
     languageOptions: {
       parser: tseslint.parser,

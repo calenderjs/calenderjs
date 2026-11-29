@@ -19,6 +19,7 @@ This plugin ships dual-manifest packaging — both `.claude-plugin/` and `.codex
 - **Codex CLI** — install via `/plugins` after the same vendoring step, or directly through Codex's own plugin commands
 
 One skill targets Claude Code's compaction behavior specifically:
+
 - `claude-compaction-restore` — used to rebuild a Claude Code agent's working mental model after `/compact`, from JSONL transcripts and touched files
 
 This is NOT Codex-self-targeting (Codex's compaction is handled internally and doesn't need rebuild SOPs). But Codex agents acting as orchestrators frequently invoke this skill when restoring a peer Claude that has compacted — that's exactly when it's needed. Both runtimes ship it.
@@ -32,12 +33,12 @@ The npm package includes an offline baseline under the daemon's
 attempting a network fetch, using the configured OpenRig home (normally
 `~/.openrig/plugins/openrig-core/` for the installed copy):
 
-| Installed state | Local vendoring behavior |
-| --- | --- |
-| Absent | Seed the bundled plugin. |
-| Older manifest version | Advance files from the newer bundled version. |
+| Installed state        | Local vendoring behavior                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| Absent                 | Seed the bundled plugin.                                                                |
+| Older manifest version | Advance files from the newer bundled version.                                           |
 | Equal manifest version | Preserve installed content; executable modes may be reconciled on byte-identical files. |
-| Newer manifest version | Preserve the installed copy. |
+| Newer manifest version | Preserve the installed copy.                                                            |
 
 Version authority comes from the plugin manifests. An existing directory without
 a manifest is left unchanged; invalid or disagreeing manifest versions are

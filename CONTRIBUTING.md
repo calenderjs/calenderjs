@@ -20,7 +20,7 @@ pnpm validate:docs                            # validate LLM-facing doc links
 
 ## Before you write code
 
-This repo is **RFC-driven**: non-trivial changes (new features, API changes, significant refactors) need an RFC under `.spec/rfc/` created and approved *before* implementation. See AGENTS.md's "RFC 驱动开发" section for the full requirements (test coverage thresholds, E2E scenario priorities, demo-verification rules). Trivial fixes (typos, obvious bugs with a one-line fix) don't need one — use judgment, and ask in your PR description if unsure.
+This repo is **RFC-driven**: non-trivial changes (new features, API changes, significant refactors) need an RFC under `.spec/rfc/` created and approved _before_ implementation. See AGENTS.md's "RFC 驱动开发" section for the full requirements (test coverage thresholds, E2E scenario priorities, demo-verification rules). Trivial fixes (typos, obvious bugs with a one-line fix) don't need one — use judgment, and ask in your PR description if unsure.
 
 ## Submitting a change
 

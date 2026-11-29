@@ -38,6 +38,7 @@
 更深的设计：无论 WeekView/DayView/MonthView 内部怎么触发拖拽/resize/keyboard-edit，它们最终都走同一条路——派发 `event-update-request` 自定义事件，被 `Calendar.wsx:331` 的 `handleChildEventUpdateRequest` 接住，再转给 `proposeEventUpdate`。这就是天然的单一汇合点，`mode` 只需要在这里判断一次。
 
 涉及文件：
+
 - `packages/calendar/src/Calendar.wsx`：
   - `observedAttributes` 加 `"mode"`；新增 `@state _mode: "readonly" | "editable" = "editable"` + getter/setter（对齐 `view`/`date` 的实现风格）。
   - `handleChildEventUpdateRequest` 开头加判断：`mode === "readonly"` 时派发 `event-update-denied`（`detail: { event }`，与现有 `proposeEventUpdate` 内部权限拒绝时派发的事件同形状），并对 `e.target` 调用 `showUpdateRejected?.(event.id)`（与下方权限拒绝分支一致的反馈方式），`return`，不调用 `proposeEventUpdate`。

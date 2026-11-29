@@ -21,8 +21,7 @@ fields:
   - attendees: list of email
   - location: string
 
-validate:
-  attendees.count between 1 and 50
+validate: attendees.count between 1 and 50
 
 display:
   color: "#4285f4"

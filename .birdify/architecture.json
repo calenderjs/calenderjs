@@ -54,12 +54,7 @@
       "id": "grp-dsl",
       "name": "Event DSL 管线",
       "role": "runtime",
-      "members": [
-        "event-model",
-        "event-dsl",
-        "event-runtime",
-        "shared-core"
-      ],
+      "members": ["event-model", "event-dsl", "event-runtime", "shared-core"],
       "evidence": [
         {
           "path": "docs/llm-guide.md",
@@ -71,10 +66,7 @@
       "id": "grp-calendar-ui",
       "name": "日历 UI",
       "role": "interaction",
-      "members": [
-        "calendar-wc",
-        "react-surface"
-      ],
+      "members": ["calendar-wc", "react-surface"],
       "evidence": [
         {
           "path": "packages/react/README.md",
@@ -90,10 +82,7 @@
       "id": "grp-surfaces",
       "name": "本仓表面",
       "role": "interaction",
-      "members": [
-        "demos-react",
-        "site-docs"
-      ],
+      "members": ["demos-react", "site-docs"],
       "evidence": [
         {
           "path": "pnpm-workspace.yaml",
@@ -105,9 +94,7 @@
       "id": "grp-external",
       "name": "仓外租户",
       "role": "external-services",
-      "members": [
-        "tenant-site"
-      ],
+      "members": ["tenant-site"],
       "evidence": [
         {
           "path": ".spec/rfc/0003-multi-tenant-service.md",
@@ -176,9 +163,7 @@
         }
       ],
       "status": "supported",
-      "openQuestions": [
-        "EventDataGenerator（RFC-0011）尚未实现。"
-      ],
+      "openQuestions": ["EventDataGenerator（RFC-0011）尚未实现。"],
       "layout": {
         "row": 0,
         "column": 1
@@ -626,9 +611,7 @@
           "note": "规格设想消费组件库；兄弟仓尚未接线。"
         }
       ],
-      "openQuestions": [
-        "../site package.json 目前无 @calenderjs/* 依赖。"
-      ]
+      "openQuestions": ["../site package.json 目前无 @calenderjs/* 依赖。"]
     },
     {
       "id": "rel-gov-controls",

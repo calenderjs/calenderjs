@@ -7,11 +7,7 @@ export default defineConfig({
     dts({
       insertTypesEntry: true,
       include: ["src/**/*"],
-      exclude: [
-        "src/**/*.test.ts",
-        "src/**/__tests__/**",
-        "src/Calendar.ts",
-      ],
+      exclude: ["src/**/*.test.ts", "src/**/__tests__/**", "src/Calendar.ts"],
     }),
   ],
   build: {

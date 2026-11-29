@@ -16,16 +16,24 @@ export default defineConfig({
     ["html", { open: "never" }],
     ["json", { outputFile: "test-results/results.json" }],
     ["./e2e/feature-reporter.ts"],
-    ["monocart-reporter", {
-      name: "React Demo E2E",
-      outputFile: "monocart-report/index.html",
-      coverage: {
-        reports: ["v8", "console-summary", "json-summary"],
-        // 库按实际消费的 ESM 产物统计；demo 的未执行源码也纳入分母。
-        all: { dir: ["./src"], filter: { "**/*.d.ts": false, "**/*.css": false, "**/*": true } },
-        sourceFilter: (sourcePath: string) => !sourcePath.includes("node_modules/") && !sourcePath.includes("e2e/harness/"),
+    [
+      "monocart-reporter",
+      {
+        name: "React Demo E2E",
+        outputFile: "monocart-report/index.html",
+        coverage: {
+          reports: ["v8", "console-summary", "json-summary"],
+          // 库按实际消费的 ESM 产物统计；demo 的未执行源码也纳入分母。
+          all: {
+            dir: ["./src"],
+            filter: { "**/*.d.ts": false, "**/*.css": false, "**/*": true },
+          },
+          sourceFilter: (sourcePath: string) =>
+            !sourcePath.includes("node_modules/") &&
+            !sourcePath.includes("e2e/harness/"),
+        },
       },
-    }],
+    ],
   ],
   use: {
     baseURL: DEMO_E2E_ORIGIN,

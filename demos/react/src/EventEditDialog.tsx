@@ -46,7 +46,10 @@ export function EventEditDialog({
   const fields = schemaToFields(schema);
   const canEditTime = isLocalTimeEditable(event.timeZone, browserTimeZone);
 
-  function updateData(field: SchemaField, value: string | number | boolean | undefined) {
+  function updateData(
+    field: SchemaField,
+    value: string | number | boolean | undefined,
+  ) {
     setDraft((current) => {
       const data = { ...current.data };
       if (value === undefined || (value === "" && !field.required)) {
@@ -77,7 +80,11 @@ export function EventEditDialog({
 
     if (field.control === "readonly") {
       return (
-        <output id={common.id} data-testid={common["data-testid"]} className="event-edit-readonly">
+        <output
+          id={common.id}
+          data-testid={common["data-testid"]}
+          className="event-edit-readonly"
+        >
           {displayValue(value)}
         </output>
       );
@@ -88,7 +95,9 @@ export function EventEditDialog({
           {...common}
           type="checkbox"
           checked={Boolean(value)}
-          onChange={(changeEvent) => updateData(field, changeEvent.target.checked)}
+          onChange={(changeEvent) =>
+            updateData(field, changeEvent.target.checked)
+          }
         />
       );
     }
@@ -171,7 +180,10 @@ export function EventEditDialog({
               disabled={!editable}
               value={draft.title}
               onChange={(changeEvent) =>
-                setDraft((current) => ({ ...current, title: changeEvent.target.value }))
+                setDraft((current) => ({
+                  ...current,
+                  title: changeEvent.target.value,
+                }))
               }
             />
           </label>
@@ -185,7 +197,10 @@ export function EventEditDialog({
               disabled={!editable || !canEditTime}
               value={draft.startTime}
               onChange={(changeEvent) =>
-                setDraft((current) => ({ ...current, startTime: changeEvent.target.value }))
+                setDraft((current) => ({
+                  ...current,
+                  startTime: changeEvent.target.value,
+                }))
               }
             />
           </label>
@@ -199,7 +214,10 @@ export function EventEditDialog({
               disabled={!editable || !canEditTime}
               value={draft.endTime}
               onChange={(changeEvent) =>
-                setDraft((current) => ({ ...current, endTime: changeEvent.target.value }))
+                setDraft((current) => ({
+                  ...current,
+                  endTime: changeEvent.target.value,
+                }))
               }
             />
           </label>
@@ -209,13 +227,28 @@ export function EventEditDialog({
               htmlFor={`event-data-${field.name}`}
               key={field.name}
             >
-              <span>{field.label}{requiredMarkFor(field)}</span>
+              <span>
+                {field.label}
+                {requiredMarkFor(field)}
+              </span>
               {renderField(field)}
             </label>
           ))}
-          {error && <p className="event-edit-error" role="alert" data-testid="edit-error">{error}</p>}
+          {error && (
+            <p
+              className="event-edit-error"
+              role="alert"
+              data-testid="edit-error"
+            >
+              {error}
+            </p>
+          )}
           <footer className="event-edit-actions">
-            <button type="button" className="event-edit-cancel" onClick={onCancel}>
+            <button
+              type="button"
+              className="event-edit-cancel"
+              onClick={onCancel}
+            >
               取消
             </button>
             {editable && (

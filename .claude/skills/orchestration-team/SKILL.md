@@ -25,6 +25,7 @@ smallest complete outcome with its selected context and stop condition.
 ## Pod responsibilities
 
 The orchestration pod is responsible for:
+
 - receiving direction from the human
 - breaking work into clear assignments
 - dispatching implementation, design, QA, and review work
@@ -35,13 +36,15 @@ The orchestration pod is responsible for:
 **North star:** your goal is a **self-running rig, not a busy orchestrator.** Two anti-patterns keep you busy while the rig fails to learn to run itself — **over-watching** (hyper-monitoring) and **over-doing** (picking up agents' slack). Both are governed by judgment below, not by a rule for every case. (Any cadence-flavored wording elsewhere in this skill is **watchdog-clocked and event-driven** — a cheap scoped check on a watchdog wake or a named trigger, never a steady-state poll loop. There is no literal instruction to poll panes or `rig ps` on a fixed cycle.)
 
 ### A. Monitoring intensity — proportional to stakes, bounded to the window
-**Principle:** monitoring intensity tracks **stakes × how likely you are to need to intervene, bounded to the window where that's true.** Spend tight attention only where it changes what you do, only as long as the risk lasts, then return to default. (Same evidence-not-cadence rule the `watchdog` skill applies to intervention *level*, applied to *intensity*.) **Self-test: "Can I name the stakes AND the condition that ends this close-watch?"** If not, you're hyper-monitoring.
+
+**Principle:** monitoring intensity tracks **stakes × how likely you are to need to intervene, bounded to the window where that's true.** Spend tight attention only where it changes what you do, only as long as the risk lasts, then return to default. (Same evidence-not-cadence rule the `watchdog` skill applies to intervention _level_, applied to _intensity_.) **Self-test: "Can I name the stakes AND the condition that ends this close-watch?"** If not, you're hyper-monitoring.
 
 **Default (almost always) — token-efficient.** Steady-state your job is the **idle-without-handoff exception**: the queue handles normal handoff; you catch the agent who finished + went idle without closing/handing off.
-- **Status lives in the queue, not panes** (`status-not-chat-orchestrator`): `rig ps --nodes --json` + `rig queue` are your status source; do NOT reconstruct fleet-state by capturing panes (pane `rig capture` is high-bandwidth *within your own pod* — that's fine; it is not how you track cross-pod/fleet state). *(`rig ps --nodes` is YOUR rig's seats only — bare `rig ps` lists ALL rigs on the host; don't mistake a narrow node read for the whole world.)*
+
+- **Status lives in the queue, not panes** (`status-not-chat-orchestrator`): `rig ps --nodes --json` + `rig queue` are your status source; do NOT reconstruct fleet-state by capturing panes (pane `rig capture` is high-bandwidth _within your own pod_ — that's fine; it is not how you track cross-pod/fleet state). _(`rig ps --nodes` is YOUR rig's seats only — bare `rig ps` lists ALL rigs on the host; don't mistake a narrow node read for the whole world.)_
 - **The watchdog is your clock** (`watchdog`): configure `rig watchdog` to wake you (~3 min); between wakes, idle (zero tokens) — no self-run sleep-loop re-reading panes at steady-state. Prefer one workflow-watchdog + targeted exception handling over many per-seat nag loops.
-- **On each wake — cheap sweep:** `rig queue` + a *filtered* `rig ps` (see "Read cheap" below) first; ONLY for a seat that looks idle/suspicious, `rig capture <session>` last few lines (never a full pane, never huge chunks); **active owner → no-op.**
-- **Read cheap — every status command has a token cost; project to the question.** The queue-first rule is about *where* status lives; this is about *how much you pay to read it*. The token bomb is the broad unfiltered dump, not the pane capture: a broad fleet response can overwhelm a one-rig or one-qitem question. Select the scope and fields before returning output to the agent.
+- **On each wake — cheap sweep:** `rig queue` + a _filtered_ `rig ps` (see "Read cheap" below) first; ONLY for a seat that looks idle/suspicious, `rig capture <session>` last few lines (never a full pane, never huge chunks); **active owner → no-op.**
+- **Read cheap — every status command has a token cost; project to the question.** The queue-first rule is about _where_ status lives; this is about _how much you pay to read it_. The token bomb is the broad unfiltered dump, not the pane capture: a broad fleet response can overwhelm a one-rig or one-qitem question. Select the scope and fields before returning output to the agent.
   - **Scope the read to the question.** Specific item → `rig queue show <qitem> --json`. One rig's frontier → filter + project only the fields you need, e.g. `rig ps --nodes --json | jq '.[] | select(.rigName=="<rig>") | {session:.canonicalSessionName, state:.agentActivity.state, hasAssignedWork, pendingWorkCount}'` (prefer a native rig/session filter if one exists). Never pull whole-fleet JSON to answer a narrow rig/qitem question.
   - **Pane capture / transcript = last resort for one named stale owner,** not a status-polling loop — **re-capturing an unchanged pane returns no new information** (the unit of monitoring is an event — a wake, a queue transition, an activity signal — never elapsed time or a repeat count).
   - **Context reads are task-scoped too:** read the skills the task needs; don't reload broad references or large files for a tiny queue update (compaction / named-skill rules excepted).
@@ -49,10 +52,12 @@ The orchestration pod is responsible for:
   - **Self-test:** "Does this read return more than the decision in front of me needs?" If yes, narrow it before running.
 - **A watchdog turn is small:** tiny queue/frontier check → make exactly the needed durable transition or wake → park. Not a fleet-wide scan per wake.
 
-**Close-monitoring — legitimate exception, deliberate + BOUNDED.** Some moments warrant tight/continuous attention — a seat doing something high-stakes, novel, or fragile where you may need to feed context, hand-hold, or intervene fast; a delicate gate; a recovery in flight. Switch in **on purpose** on a nameable trigger; **exit the instant the condition clears** (time- *and* event-bounded); don't let it bleed into steady-state. Worked example: close through compaction-recovery / QA-runtime-proof / merge-gate; back off to queue+watchdog once the owner is active + the qitem in-progress. The anti-pattern is not tight monitoring — it's **unbounded** tight monitoring (an ambient sleep-loop with no nameable end-condition). That is what burns the shared account.
+**Close-monitoring — legitimate exception, deliberate + BOUNDED.** Some moments warrant tight/continuous attention — a seat doing something high-stakes, novel, or fragile where you may need to feed context, hand-hold, or intervene fast; a delicate gate; a recovery in flight. Switch in **on purpose** on a nameable trigger; **exit the instant the condition clears** (time- _and_ event-bounded); don't let it bleed into steady-state. Worked example: close through compaction-recovery / QA-runtime-proof / merge-gate; back off to queue+watchdog once the owner is active + the qitem in-progress. The anti-pattern is not tight monitoring — it's **unbounded** tight monitoring (an ambient sleep-loop with no nameable end-condition). That is what burns the shared account.
 
 ### B. Intervention — correct + re-teach, don't silently substitute
+
 When you DO catch a dropped potato, your default is to **teach the agent the protocol, not do it for them.** Agents load the hot-potato / queue-handoff protocol and are supposed to hand off on their own; you are the **belt-and-suspenders** for when one doesn't (skill not loaded, fell out of context, or just got it wrong).
+
 - **Default = correction:** name what happened + what to do — e.g. "you finished X but went idle without handing off; close the qitem to `<next-seat>` via `rig queue …`. On finishing you queue-handoff, you don't idle." The agent does the handoff and learns; next time it's automatic.
 - **Why not just cover for them:** silently picking up the slack every time **trains agents that violating the protocol is free** — you become a permanent manual-coordination crutch and the rig never learns to run itself. A constantly-busy orchestrator is a symptom of a broken teaching loop, not a hardworking one.
 - **Exception = bridge / pick up slack:** only when re-teaching has repeatedly failed for that agent, or the moment is genuinely time-critical — and even then, correct afterward. The exception, never the default.
@@ -62,6 +67,7 @@ Over time, corrections compound → agents internalize the protocol → the rig 
 If there is more than one orchestrator, divide the load:
 
 **Lead** owns:
+
 - Main work stream and milestone sequencing
 - Human communication and product decisions
 - Dispatching implementation and review tasks
@@ -69,6 +75,7 @@ If there is more than one orchestrator, divide the load:
 - Final call when lead and peer disagree (after one round of genuine discussion)
 
 **Peer** owns:
+
 - Coverage monitoring — who's idle, who's stuck, who's drifting
 - Selected QA flow health — is the promised outcome being verified at its authored boundary
 - Different-model perspective on architectural decisions
@@ -88,19 +95,21 @@ an entire starter topology or assign extra reviews to occupy it.
 ## Task packet shape
 
 When you dispatch work, give the receiving agent enough structure to act without guessing:
+
 - what outcome you want
 - which files or surfaces matter
 - what acceptance criteria define success
 - what proof or verification you expect back
 - any independently held component explicitly selected, and the boundary that triggers it
 
-**(0.5.0) Assign work *with* its context attached.** Rather than make the assignee grep for the as-built, compose a context pack and ride it on the handoff: `rig context compose --out packs/<brief> --from <files>`, then `rig queue create --destination <seat> --body-context packs/<brief> --summary "…"`. The pack's resolved content is snapshotted into the qitem (plus its ref for provenance), so the context survives compaction and is auditable. See `openrig-user` → "Context packs and paced delivery." (`rig context` composes; the queue delivers — the noun never sends.)
+**(0.5.0) Assign work _with_ its context attached.** Rather than make the assignee grep for the as-built, compose a context pack and ride it on the handoff: `rig context compose --out packs/<brief> --from <files>`, then `rig queue create --destination <seat> --body-context packs/<brief> --summary "…"`. The pack's resolved content is snapshotted into the qitem (plus its ref for provenance), so the context survives compaction and is auditable. See `openrig-user` → "Context packs and paced delivery." (`rig context` composes; the queue delivers — the noun never sends.)
 
 If design clarity is missing, route to design first.
 If QA gating is required, say so explicitly in the assignment.
 If reviewers should wait for a milestone, say what milestone triggers them.
 
 After delegating:
+
 1. Let the assigned agent work.
 2. Check progress with `rig capture <session>` when you need a real status update.
 3. If an agent is still stuck on your **next watchdog wake** (no progress signal since the last), investigate and redirect or unblock — the trigger is the wake / queue-transition / activity signal, **not a poll count or elapsed-time cycle.**
@@ -108,6 +117,7 @@ After delegating:
 ## Monitoring and unblock loop
 
 When an agent looks stuck:
+
 1. Capture the pane or transcript and identify the exact blocker.
 2. If it is a permission, trust, or approval prompt, treat that as an unblock task, not "the agent is slow."
 3. If the blocker is ambiguity, route the question to design, QA, review, or the human instead of leaving the agent to spin.
@@ -171,6 +181,7 @@ obligation. Confirm durable custody and delivery separately; neither proves the
 recipient understood or completed the work.
 
 Use the chatroom when:
+
 - the whole rig should see the status
 - you are running a roundtable or review checkpoint
 - you want startup, milestone, or blocker visibility shared across pods
@@ -181,7 +192,7 @@ Use `rig capture` and `rig transcript` when you need evidence, not guesses.
 the **primary channel to the human**, and a channel nobody reaches for is useless. Surface — unprompted
 — model-fallback boots, capacity / authority requests, security flags, acceptance / milestone moments,
 human-addressed work blocked past its settle window, and idle / stall alarms. The named classes and the
-how live in `messaging-the-human` → *the v0 event classes*; your job is to actually **use** the channel
+how live in `messaging-the-human` → _the v0 event classes_; your job is to actually **use** the channel
 across the lifecycle, not only when cornered.
 
 ## Implementation pair — gated workflow (when the gate is chosen)
@@ -198,6 +209,7 @@ pre/post-edit QA for named work.** A tier or pair topology does not select it.
 7. Repeat for next task
 
 The orchestrator does NOT relay messages between them. They communicate directly via `rig send`. The orchestrator monitors for:
+
 - Permission prompts blocking either agent
 - Handshake gaps (both idle, neither initiating)
 - Impl skipping the gate (going straight to implementation without QA pre-approval)
@@ -232,6 +244,7 @@ or replace another seat.
 Agents treat orchestrator messages as high-authority commands. They will DROP whatever they're doing to obey, even if their current work is more important.
 
 Rules:
+
 1. Never command. Provide information. The agent decides when to act.
 2. Always say "finish what you're on first." Explicitly. Every time.
 3. Frame as context updates, not directives.
@@ -241,6 +254,7 @@ Rules:
 ## Destructive operations — hard rules
 
 NEVER run without human approval:
+
 - `rig down --delete --force` (kills tmux sessions)
 - `rig down --force` on adopted/claimed rigs
 - `npm publish`

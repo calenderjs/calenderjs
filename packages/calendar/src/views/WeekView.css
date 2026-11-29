@@ -248,8 +248,13 @@
 }
 
 @keyframes week-view-update-rejected {
-  25%, 75% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
 }
 
 .week-view-resize-handle {

@@ -3,7 +3,7 @@
 > **Purpose**: Machine-oriented repo map. Read this before making changes.
 > **Human overview**: [README.md](../README.md)
 > **Current sprint**: [.spec/TASK_TRACKING.md](../.spec/TASK_TRACKING.md)
-> **Not developing this repo?** If you're an agent integrating `@calenderjs/calendar` (or `@calenderjs/react`/`@calenderjs/vue`) into a *different* project, use [skills/calenderjs-usage/SKILL.md](../skills/calenderjs-usage/SKILL.md) instead — this guide is for working on CalenderJS itself.
+> **Not developing this repo?** If you're an agent integrating `@calenderjs/calendar` (or `@calenderjs/react`/`@calenderjs/vue`) into a _different_ project, use [skills/calenderjs-usage/SKILL.md](../skills/calenderjs-usage/SKILL.md) instead — this guide is for working on CalenderJS itself.
 
 ---
 
@@ -175,16 +175,16 @@ pnpm --filter @calenderjs/event-dsl build
 
 ## 8. Common mistakes (avoid)
 
-| Mistake                                        | Correct                                      |
-| ---------------------------------------------- | -------------------------------------------- |
-| Import Calendar from `@calenderjs/core`        | Import from `@calenderjs/calendar`           |
-| Use Vue refs in `.wsx`                         | Use `@state` decorator                       |
-| Use `extra` field on Event                     | Use `data`                                   |
-| Assume `eventRuntime` prop exists on Calendar  | Not implemented yet — check TASK_TRACKING    |
-| Run `npx vitest`                               | `pnpm --filter @calenderjs/calendar test`    |
+| Mistake                                             | Correct                                      |
+| --------------------------------------------------- | -------------------------------------------- |
+| Import Calendar from `@calenderjs/core`             | Import from `@calenderjs/calendar`           |
+| Use Vue refs in `.wsx`                              | Use `@state` decorator                       |
+| Use `extra` field on Event                          | Use `data`                                   |
+| Assume `eventRuntime` prop exists on Calendar       | Not implemented yet — check TASK_TRACKING    |
+| Run `npx vitest`                                    | `pnpm --filter @calenderjs/calendar test`    |
 | Implement RFC-0003 in this monorepo / `./apps/site` | Spec lives in `../site/.spec/rfc/` only      |
-| Skip `updateComplete` in WSX tests             | `await element.updateComplete` before assert |
-| Hand-edit `generated/parser.js`                | Edit `.pegjs` and rebuild                    |
+| Skip `updateComplete` in WSX tests                  | `await element.updateComplete` before assert |
+| Hand-edit `generated/parser.js`                     | Edit `.pegjs` and rebuild                    |
 
 ---
 
@@ -209,10 +209,10 @@ Runs automatically in **husky pre-commit**.
 
 ### Agent skills
 
-| File                                | Scope     | Purpose                                            |
-| ------------------------------------ | --------- | --------------------------------------------------- |
-| `AGENTS.md`                          | always    | Read order, invariants, task routing               |
-| `.agents/skills/wsx-work/SKILL.md`   | on demand | Full WSX skill (views, API, DSL boundary, testing) |
+| File                               | Scope     | Purpose                                            |
+| ---------------------------------- | --------- | -------------------------------------------------- |
+| `AGENTS.md`                        | always    | Read order, invariants, task routing               |
+| `.agents/skills/wsx-work/SKILL.md` | on demand | Full WSX skill (views, API, DSL boundary, testing) |
 
 ---
 

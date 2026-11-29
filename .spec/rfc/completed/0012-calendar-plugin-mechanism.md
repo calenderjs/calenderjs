@@ -116,7 +116,11 @@ export class EventDetailPluginRegistry {
 #### 原生 WSX（`demos/wsx`，见 RFC-0047；注意不是 `apps/site`——后者是官网展示站点，不承担框架中立验证职责）
 
 ```tsx
-import { EventDetailPluginRegistry, appointmentPlugin, defaultPlugin } from "@calenderjs/calendar";
+import {
+  EventDetailPluginRegistry,
+  appointmentPlugin,
+  defaultPlugin,
+} from "@calenderjs/calendar";
 
 const registry = new EventDetailPluginRegistry();
 registry.register(appointmentPlugin);
@@ -132,7 +136,11 @@ element.addEventListener("event-click", (e) => {
 #### React（`@calenderjs/react` / `demos/react`）
 
 ```tsx
-import { EventDetailPluginRegistry, appointmentPlugin, defaultPlugin } from "@calenderjs/calendar";
+import {
+  EventDetailPluginRegistry,
+  appointmentPlugin,
+  defaultPlugin,
+} from "@calenderjs/calendar";
 
 const registry = useMemo(() => {
   const r = new EventDetailPluginRegistry();
@@ -153,7 +161,11 @@ const registry = useMemo(() => {
 
 ```vue
 <script setup>
-import { EventDetailPluginRegistry, appointmentPlugin, defaultPlugin } from "@calenderjs/calendar";
+import {
+  EventDetailPluginRegistry,
+  appointmentPlugin,
+  defaultPlugin,
+} from "@calenderjs/calendar";
 
 const registry = new EventDetailPluginRegistry();
 registry.register(appointmentPlugin);
