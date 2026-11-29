@@ -4,9 +4,16 @@
  * 根据 RFC-0011 定义：从 Event DSL 定义生成符合 Event Data Model（@calenderjs/event-model）单一事实来源（SSOT）的 Event 对象。
  */
 
-import type { Event, EventMetadata, RecurringRule } from "@calenderjs/event-model";
+import type {
+  Event,
+  EventMetadata,
+  RecurringRule,
+} from "@calenderjs/event-model";
 import type { EventTypeAST, FieldDefinition, FieldType } from "../ast/types";
-import type { EventTypeDefinition, FieldDefinition as DSLFieldDefinition } from "../types";
+import type {
+  EventTypeDefinition,
+  FieldDefinition as DSLFieldDefinition,
+} from "../types";
 import { parseEventDSL } from "../parser/parse";
 
 /**
@@ -56,7 +63,9 @@ export class EventDataGenerator {
 
     // 2. 计算开始与结束时间
     const now = new Date();
-    const startTime = overrides?.startTime ? new Date(overrides.startTime) : now;
+    const startTime = overrides?.startTime
+      ? new Date(overrides.startTime)
+      : now;
     const durationMs = this.resolveDurationMinutes(ast) * 60 * 1000;
     const endTime = overrides?.endTime
       ? new Date(overrides.endTime)
@@ -173,7 +182,10 @@ export class EventDataGenerator {
           displayRules.push({ name: "icon", value: def.display.icon });
         }
         if (def.display.titleTemplate) {
-          displayRules.push({ name: "title", value: def.display.titleTemplate });
+          displayRules.push({
+            name: "title",
+            value: def.display.titleTemplate,
+          });
         }
       }
       return {
@@ -262,12 +274,20 @@ export class EventDataGenerator {
       if (typeof titleRule.value === "string") {
         return this.interpolateTemplate(titleRule.value, data, ast.name);
       }
-      if (titleRule.value && typeof titleRule.value === "object" && "type" in titleRule.value) {
+      if (
+        titleRule.value &&
+        typeof titleRule.value === "object" &&
+        "type" in titleRule.value
+      ) {
         if (titleRule.value.type === "Template") {
           return titleRule.value.parts
             .map((part) => {
               if (typeof part === "string") return part;
-              if (part && typeof part === "object" && part.type === "FieldAccess") {
+              if (
+                part &&
+                typeof part === "object" &&
+                part.type === "FieldAccess"
+              ) {
                 const val = this.resolvePath(data, part.path);
                 return val !== undefined ? String(val) : "";
               }

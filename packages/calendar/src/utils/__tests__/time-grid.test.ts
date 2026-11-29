@@ -11,9 +11,12 @@ describe("time-grid", () => {
     [30, 45],
     [36, 45],
     [42, 60],
-  ])("snaps %i px within an hour to %i minutes", (offsetPx, expectedMinutes) => {
-    expect(snapMinutesFromPixelOffset(offsetPx)).toBe(expectedMinutes);
-  });
+  ])(
+    "snaps %i px within an hour to %i minutes",
+    (offsetPx, expectedMinutes) => {
+      expect(snapMinutesFromPixelOffset(offsetPx)).toBe(expectedMinutes);
+    },
+  );
 
   it("rounds half-step offsets away from zero in both directions", () => {
     expect(snapMinutesFromPixelOffset(-6)).toBe(-15);
@@ -26,9 +29,12 @@ describe("time-grid", () => {
     [36, 45],
     [48, 45],
     [-12, 0],
-  ])("clamps hour-cell offset %i px to minute %i", (offsetPx, expectedMinute) => {
-    expect(snapMinuteWithinHour(offsetPx)).toBe(expectedMinute);
-  });
+  ])(
+    "clamps hour-cell offset %i px to minute %i",
+    (offsetPx, expectedMinute) => {
+      expect(snapMinuteWithinHour(offsetPx)).toBe(expectedMinute);
+    },
+  );
 
   it("supports signed resize deltas", () => {
     expect(snapMinutesFromPixelOffset(-12)).toBe(-15);

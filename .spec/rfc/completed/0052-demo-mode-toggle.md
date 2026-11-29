@@ -27,6 +27,7 @@ RFC-0026 落地了 Calendar 的 `mode` attribute/property 和对应的拖拽拒�
 ## Design
 
 涉及文件：
+
 - `demos/react/src/App.tsx`：新增一个 `useState<"editable" | "readonly">("editable")` 状态 + 一个切换按钮（放在工具栏，对齐现有按钮风格），传给 `<Calendar mode={...} />`。
 - `demos/react/e2e/demo-mode-toggle.spec.ts`：新增 E2E 场景，按 AGENTS.md 要求覆盖本 RFC 的用户流程（P2：切换模式后拖拽行为相应改变）。
 

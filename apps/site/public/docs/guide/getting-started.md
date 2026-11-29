@@ -29,11 +29,7 @@ pnpm add @calenderjs/react
 在 HTML 中直接使用 Web Component：
 
 ```html
-<wsx-calendar
-  view="month"
-  view-date="2025-03-01"
-  events="[]"
-></wsx-calendar>
+<wsx-calendar view="month" view-date="2025-03-01" events="[]"></wsx-calendar>
 ```
 
 或通过 React 包装器：
@@ -41,7 +37,7 @@ pnpm add @calenderjs/react
 ```tsx
 import { Calendar } from "@calenderjs/react";
 
-<Calendar view="month" date={new Date()} events={[]} />
+<Calendar view="month" date={new Date()} events={[]} />;
 ```
 
 ## 使用 Event DSL

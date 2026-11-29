@@ -24,7 +24,9 @@ describe("EventDetailPluginRegistry", () => {
 
     const result = registry.describe(makeEvent());
     expect(result.title).toBe("团队会议");
-    expect(result.fields.find((f) => f.key === "attendees")?.value).toBe("a@example.com");
+    expect(result.fields.find((f) => f.key === "attendees")?.value).toBe(
+      "a@example.com",
+    );
   });
 
   it("重复 register 同名插件抛错", () => {
@@ -115,32 +117,48 @@ describe("EventDetailPluginRegistry", () => {
     registry.register(neverMatches);
     registry.register(defaultPlugin);
 
-    expect(registry.describe(makeEvent()).fields.find((f) => f.key === "data")).toBeDefined();
+    expect(
+      registry.describe(makeEvent()).fields.find((f) => f.key === "data"),
+    ).toBeDefined();
   });
 });
 
 describe("built-in plugins", () => {
   it("defaultPlugin 对任意 event 返回通用字段", () => {
     const result = defaultPlugin.describe(makeEvent({ type: "anything" }));
-    expect(result.fields.map((f) => f.key)).toEqual(["startTime", "endTime", "data"]);
+    expect(result.fields.map((f) => f.key)).toEqual([
+      "startTime",
+      "endTime",
+      "data",
+    ]);
   });
 
   it("appointmentPlugin 只支持 meeting 类型", () => {
-    expect(appointmentPlugin.supports(makeEvent({ type: "meeting" }))).toBe(true);
-    expect(appointmentPlugin.supports(makeEvent({ type: "holiday" }))).toBe(false);
+    expect(appointmentPlugin.supports(makeEvent({ type: "meeting" }))).toBe(
+      true,
+    );
+    expect(appointmentPlugin.supports(makeEvent({ type: "holiday" }))).toBe(
+      false,
+    );
   });
 
   it("appointmentPlugin 在 data 字段缺失时给出兜底文案", () => {
     const result = appointmentPlugin.describe(makeEvent({ data: {} }));
     expect(result.fields.find((f) => f.key === "attendees")?.value).toBe("无");
-    expect(result.fields.find((f) => f.key === "location")?.value).toBe("未指定");
+    expect(result.fields.find((f) => f.key === "location")?.value).toBe(
+      "未指定",
+    );
   });
 
   it("appointmentPlugin/defaultPlugin 在 data 为 undefined 时不报错", () => {
     const event = makeEvent({ data: undefined });
-    expect(appointmentPlugin.describe(event).fields.find((f) => f.key === "attendees")?.value).toBe(
-      "无",
-    );
-    expect(defaultPlugin.describe(event).fields.find((f) => f.key === "data")?.value).toBe("{}");
+    expect(
+      appointmentPlugin
+        .describe(event)
+        .fields.find((f) => f.key === "attendees")?.value,
+    ).toBe("无");
+    expect(
+      defaultPlugin.describe(event).fields.find((f) => f.key === "data")?.value,
+    ).toBe("{}");
   });
 });

@@ -11,6 +11,7 @@
 当前 `docs/llm-guide.md` / `AGENTS.md` / `llms.txt` 都是**面向本仓维护者**的文档——讲这个 monorepo 自己怎么开发、RFC 流程、包依赖关系。没有一份文档是写给"我是另一个项目的 agent，我想把 `@calenderjs/calendar` 装进我的项目里用"这种场景的。
 
 具体空白：
+
 - 没有任何地方写"怎么 `pnpm add @calenderjs/calendar`，然后在非 React 项目（比如 Vue、原生 HTML）里直接用 `<wsx-calendar>` 标签"——而这其实是可行的，因为 calendar 包底层就是标准 Web Component，不依赖 React。
 - React 用法虽然 demo 里有，但没有抽成一份独立、agent 可以直接照抄的"最小可用代码"参考。
 - 没有一份"DSL 怎么写、EventRuntime 怎么接、mode/readonly（RFC-0026，已 Implemented 并归档）怎么配"的速查文档。
@@ -37,6 +38,7 @@
 ## Design
 
 涉及文件：
+
 - 新增 `skills/calenderjs-usage/SKILL.md`：主文档，按 Goals 列的几块内容组织。
 - `llms.txt` / `docs/llm-guide.md`：各加一行交叉引用，指向新 skill 文档，并注明读者分野（本仓开发者 vs 外部消费者）。
 - 内容来源：`demos/react/src/App.tsx`（实际可跑的 React 用法与 DSL 示例）、`demos/vue`（实际可跑的 Vue 用法）、`packages/calendar/src/Calendar.wsx` 的 `observedAttributes`/getter-setter（含 RFC-0026 新增的 `mode`，WC 原生用法的属性清单）、`packages/react/src/Calendar.tsx`（React props 定义与 SSR 占位逻辑，含 `mode` prop）、`packages/vue/src`（Vue 封装的 props/emits 定义）。

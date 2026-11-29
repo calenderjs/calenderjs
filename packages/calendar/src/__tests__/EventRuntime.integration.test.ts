@@ -165,21 +165,33 @@ describe("Calendar EventRuntime 集成", () => {
         },
       ],
     };
-    const runtime = new EventRuntime(compiler.compileFromAST([astWithRule]).types[0]);
+    const runtime = new EventRuntime(
+      compiler.compileFromAST([astWithRule]).types[0],
+    );
     const calendar = document.createElement("wsx-calendar") as Calendar;
     calendar.eventRuntime = runtime;
 
     expect(calendar.proposeEventUpdate(createMeetingEvent())).toBe(false);
-    expect(calendar.proposeEventUpdate(createMeetingEvent(), { skipValidation: true })).toBe(true);
+    expect(
+      calendar.proposeEventUpdate(createMeetingEvent(), {
+        skipValidation: true,
+      }),
+    ).toBe(true);
 
     const deniedCalendar = document.createElement("wsx-calendar") as Calendar;
     deniedCalendar.eventRuntime = new EventRuntime(
-      compiler.compileFromAST([{
-        ...MEETING_AST,
-        behavior: [{ name: "editable", value: false }],
-      }]).types[0],
+      compiler.compileFromAST([
+        {
+          ...MEETING_AST,
+          behavior: [{ name: "editable", value: false }],
+        },
+      ]).types[0],
     );
-    expect(deniedCalendar.proposeEventUpdate(createMeetingEvent(), { skipValidation: true })).toBe(false);
+    expect(
+      deniedCalendar.proposeEventUpdate(createMeetingEvent(), {
+        skipValidation: true,
+      }),
+    ).toBe(false);
   });
 
   it("canPerformAction 应委托给 EventRuntime", () => {

@@ -8,7 +8,9 @@ describe("RFC-0045 DemosPage 事件编辑同步", () => {
     element = document.createElement("demos-page");
     document.body.appendChild(element);
     // 首次挂载后等一帧，确保子组件 wsx-calendar 完成初始化
-    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
   });
 
   afterEach(() => {
@@ -28,7 +30,9 @@ describe("RFC-0045 DemosPage 事件编辑同步", () => {
 
   /** @state 变化通过 requestAnimationFrame 调度重渲染，不是同步的，需等一帧再断言 DOM */
   function nextFrame() {
-    return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    return new Promise<void>((resolve) =>
+      requestAnimationFrame(() => resolve()),
+    );
   }
 
   async function dispatchEditRequest(eventId: string) {
@@ -75,9 +79,9 @@ describe("RFC-0045 DemosPage 事件编辑同步", () => {
     const dialog = element.querySelector('[data-testid="demos-edit-dialog"]');
     expect(dialog).toBeFalsy();
     const calendar = getCalendar();
-    expect(calendar.getEvents().find((e) => e.id === "site-demo-1")?.title).toBe(
-      "已更新标题",
-    );
+    expect(
+      calendar.getEvents().find((e) => e.id === "site-demo-1")?.title,
+    ).toBe("已更新标题");
   });
 
   it("event-update-denied 显示权限拒绝提示且不关闭表单", async () => {

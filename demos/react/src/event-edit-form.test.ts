@@ -27,24 +27,86 @@ test("schemaToFields maps primitive, enum, required, and unsupported fields", ()
   };
 
   assert.deepEqual(schemaToFields(schema), [
-    { name: "name", label: "name", control: "text", required: true, options: [] },
-    { name: "count", label: "count", control: "number", required: false, options: [] },
-    { name: "enabled", label: "enabled", control: "checkbox", required: false, options: [] },
-    { name: "status", label: "status", control: "select", required: true, options: ["open", "closed"] },
-    { name: "list", label: "list", control: "readonly", required: false, options: [] },
-    { name: "details", label: "details", control: "readonly", required: false, options: [] },
-    { name: "empty", label: "empty", control: "readonly", required: false, options: [] },
-    { name: "mystery", label: "mystery", control: "readonly", required: false, options: [] },
+    {
+      name: "name",
+      label: "name",
+      control: "text",
+      required: true,
+      options: [],
+    },
+    {
+      name: "count",
+      label: "count",
+      control: "number",
+      required: false,
+      options: [],
+    },
+    {
+      name: "enabled",
+      label: "enabled",
+      control: "checkbox",
+      required: false,
+      options: [],
+    },
+    {
+      name: "status",
+      label: "status",
+      control: "select",
+      required: true,
+      options: ["open", "closed"],
+    },
+    {
+      name: "list",
+      label: "list",
+      control: "readonly",
+      required: false,
+      options: [],
+    },
+    {
+      name: "details",
+      label: "details",
+      control: "readonly",
+      required: false,
+      options: [],
+    },
+    {
+      name: "empty",
+      label: "empty",
+      control: "readonly",
+      required: false,
+      options: [],
+    },
+    {
+      name: "mystery",
+      label: "mystery",
+      control: "readonly",
+      required: false,
+      options: [],
+    },
   ]);
   assert.deepEqual(schemaToFields(undefined), []);
   assert.deepEqual(schemaToFields({ type: "object" }), []);
-  assert.deepEqual(schemaToFields({ properties: { label: { type: "string", title: "Label" } } }), [
-    { name: "label", label: "Label", control: "text", required: false, options: [] },
-  ]);
+  assert.deepEqual(
+    schemaToFields({
+      properties: { label: { type: "string", title: "Label" } },
+    }),
+    [
+      {
+        name: "label",
+        label: "Label",
+        control: "text",
+        required: false,
+        options: [],
+      },
+    ],
+  );
 });
 
 test("time helpers allow only matching named zones and parse local input", () => {
-  assert.equal(isLocalTimeEditable("America/Los_Angeles", "America/Los_Angeles"), true);
+  assert.equal(
+    isLocalTimeEditable("America/Los_Angeles", "America/Los_Angeles"),
+    true,
+  );
   assert.equal(isLocalTimeEditable("Asia/Tokyo", "America/Los_Angeles"), false);
   assert.equal(isLocalTimeEditable(undefined, "America/Los_Angeles"), false);
   assert.equal(isLocalTimeEditable("America/Los_Angeles", undefined), false);
@@ -53,7 +115,10 @@ test("time helpers allow only matching named zones and parse local input", () =>
   assert.equal(formatDateTimeLocal(date), "2026-09-07T10:15");
   assert.equal(formatDateTimeLocal("invalid"), "");
   assert.equal(formatDateTimeLocal(undefined), "");
-  assert.equal(parseDateTimeLocal("2026-09-07T10:15")?.getTime(), date.getTime());
+  assert.equal(
+    parseDateTimeLocal("2026-09-07T10:15")?.getTime(),
+    date.getTime(),
+  );
   assert.equal(parseDateTimeLocal(""), undefined);
   assert.equal(parseDateTimeLocal("invalid"), undefined);
 });
@@ -86,7 +151,10 @@ test("eventWithDraft replaces editable values and preserves existing values for 
   assert.equal(new Date(updated.startTime).getMinutes(), 30);
   assert.equal(updated.endTime, original.endTime);
   assert.equal(updated.timeZone, original.timeZone);
-  assert.deepEqual(updated.data, { attendees: ["a@example.com"], location: "New room" });
+  assert.deepEqual(updated.data, {
+    attendees: ["a@example.com"],
+    location: "New room",
+  });
   assert.notEqual(updated.data, original.data);
 
   const endOnlyUpdate = eventWithDraft(original, {

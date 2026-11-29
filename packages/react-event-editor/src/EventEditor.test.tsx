@@ -50,23 +50,27 @@ describe("EventEditor", () => {
   it.each([
     { darkMode: true, expectedTheme: "event-dsl-theme-dark" },
     { darkMode: false, expectedTheme: "event-dsl-theme" },
-  ])("synchronizes Monaco theme on mount for darkMode=$darkMode", ({
-    darkMode,
-    expectedTheme,
-  }) => {
-    const setTheme = vi.fn();
-    const monaco = { editor: { setTheme } } as unknown as typeof import("monaco-editor");
-    const editorInstance = {} as Parameters<NonNullable<EditorProps["onMount"]>>[0];
-    const EditorStub = ({ onMount }: EditorProps) => {
-      onMount?.(editorInstance, monaco);
-      return createElement("div");
-    };
+  ])(
+    "synchronizes Monaco theme on mount for darkMode=$darkMode",
+    ({ darkMode, expectedTheme }) => {
+      const setTheme = vi.fn();
+      const monaco = {
+        editor: { setTheme },
+      } as unknown as typeof import("monaco-editor");
+      const editorInstance = {} as Parameters<
+        NonNullable<EditorProps["onMount"]>
+      >[0];
+      const EditorStub = ({ onMount }: EditorProps) => {
+        onMount?.(editorInstance, monaco);
+        return createElement("div");
+      };
 
-    renderToStaticMarkup(
-      createElement(EventEditor, { EditorComponent: EditorStub, darkMode }),
-    );
+      renderToStaticMarkup(
+        createElement(EventEditor, { EditorComponent: EditorStub, darkMode }),
+      );
 
-    expect(registerEventDSL).toHaveBeenCalledWith(monaco);
-    expect(setTheme).toHaveBeenCalledWith(expectedTheme);
-  });
+      expect(registerEventDSL).toHaveBeenCalledWith(monaco);
+      expect(setTheme).toHaveBeenCalledWith(expectedTheme);
+    },
+  );
 });

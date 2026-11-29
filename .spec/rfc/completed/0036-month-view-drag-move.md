@@ -32,6 +32,7 @@ MonthView 的事件天然是"全天格子"展示（每天最多显示 3 条，�
 ## Design
 
 涉及文件：
+
 - `packages/calendar/src/views/MonthView.wsx`：
   - `.month-view-cell` 的 JSX 增加 `data-date={normalizedDate.getTime()}`——**定死用时间戳，不用 `dateKey` 字符串**。`dateKey`（`YYYY-MM-DD`，来自 `formatDateKey`）被 `new Date(...)` 解析会当成 UTC 零点，在非 UTC 时区（e2e 跑在 `America/Los_Angeles`，见 `demos/react/playwright.config.ts:33`）会偏移一天。和 WeekView 的 `data-column-date` 保持同一种写法。
   - `.month-view-event` 的 JSX 去掉（原本就没有的）`draggable`，加 `onPointerDown`，调用一个新的 `handleEventPointerDown(e, event)`：

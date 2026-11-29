@@ -29,7 +29,11 @@
       "lineage": "Hollerith punch cards + mechanical tabulator printouts",
       "thesis": "Every event type is a punched row: holes are the DSL rules, and an invalid edit simply will not punch.",
       "palette": ["#f2ead9", "#1a1a1a", "#b5452e"],
-      "materials": ["cream card stock", "rectangular punch cutouts", "tabulator monospace"],
+      "materials": [
+        "cream card stock",
+        "rectangular punch cutouts",
+        "tabulator monospace"
+      ],
       "viewport": "The hero is one oversized punch card; each column a DSL field, cutouts showing which fields are editable/validated for the current event type.",
       "risk": "Also the direction most 'dev tool meets retro computing' sites land on — familiar nostalgia rather than a fresh read.",
       "comp": ".impeccable/mocks/decision/model-pick.png"
@@ -43,7 +47,11 @@
       "lineage": "Ryoji Ikeda datamatics: barcode columns, sine lattices, pure black/white",
       "thesis": "The DSL's validation rules rendered as a strobing black-and-white data field, columns snapping to valid/invalid.",
       "palette": ["#000000", "#ffffff"],
-      "materials": ["monospace data density", "canvas-rendered bar fields", "hairline rules"],
+      "materials": [
+        "monospace data density",
+        "canvas-rendered bar fields",
+        "hairline rules"
+      ],
       "case": "Fuses cleanly onto the validation-engine story (rigor, precision, zero-grey certainty); loses narrowly on domain fit — pure data abstraction reads less like 'a calendar' than the timetable does.",
       "risk": "Can read as generic 'data art' decoration if the bars do not actually visualize real validation states.",
       "kept": "Donated its black/white/canvas-rendered discipline to the assigned direction's DSL demo section.",

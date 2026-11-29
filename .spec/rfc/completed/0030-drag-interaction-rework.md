@@ -35,12 +35,12 @@
 
 ## Children
 
-| RFC | Concern |
-|-----|---------|
-| [0031](0031-pointer-drag-engine.md) | 共用 pointer-event 拖拽引擎（WeekView/DayView/resize 共用的底层实现） |
-| [0032](0032-week-view-pointer-drag.md) | WeekView 接入新拖拽引擎（移动改时间 + 跨列改日期） |
-| [0033](0033-day-view-pointer-drag.md) | DayView 接入新拖拽引擎（移动改时间） |
-| [0034](0034-resize-live-preview.md) | Resize（拖拽改时长）实时预览，基于同一套 pointer-event 引擎 |
+| RFC                                    | Concern                                                               |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| [0031](0031-pointer-drag-engine.md)    | 共用 pointer-event 拖拽引擎（WeekView/DayView/resize 共用的底层实现） |
+| [0032](0032-week-view-pointer-drag.md) | WeekView 接入新拖拽引擎（移动改时间 + 跨列改日期）                    |
+| [0033](0033-day-view-pointer-drag.md)  | DayView 接入新拖拽引擎（移动改时间）                                  |
+| [0034](0034-resize-live-preview.md)    | Resize（拖拽改时长）实时预览，基于同一套 pointer-event 引擎           |
 
 ## 备选方案评估：为什么不用现成的拖拽库
 

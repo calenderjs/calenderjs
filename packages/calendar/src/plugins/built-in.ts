@@ -14,9 +14,21 @@ export const defaultPlugin: EventDetailPlugin = {
     return {
       title: event.title,
       fields: [
-        { key: "startTime", label: "开始时间", value: formatDateTime(event.startTime) },
-        { key: "endTime", label: "结束时间", value: formatDateTime(event.endTime) },
-        { key: "data", label: "附加数据", value: JSON.stringify(event.data ?? {}) },
+        {
+          key: "startTime",
+          label: "开始时间",
+          value: formatDateTime(event.startTime),
+        },
+        {
+          key: "endTime",
+          label: "结束时间",
+          value: formatDateTime(event.endTime),
+        },
+        {
+          key: "data",
+          label: "附加数据",
+          value: JSON.stringify(event.data ?? {}),
+        },
       ],
     };
   },
@@ -29,13 +41,28 @@ export const appointmentPlugin: EventDetailPlugin = {
   priority: 0,
   supports: (event: Event) => event.type === "meeting",
   describe(event: Event): EventDetailDescription {
-    const data = (event.data ?? {}) as { attendees?: string[]; location?: string };
+    const data = (event.data ?? {}) as {
+      attendees?: string[];
+      location?: string;
+    };
     return {
       title: event.title,
       fields: [
-        { key: "startTime", label: "开始时间", value: formatDateTime(event.startTime) },
-        { key: "endTime", label: "结束时间", value: formatDateTime(event.endTime) },
-        { key: "attendees", label: "参与者", value: (data.attendees ?? []).join("、") || "无" },
+        {
+          key: "startTime",
+          label: "开始时间",
+          value: formatDateTime(event.startTime),
+        },
+        {
+          key: "endTime",
+          label: "结束时间",
+          value: formatDateTime(event.endTime),
+        },
+        {
+          key: "attendees",
+          label: "参与者",
+          value: (data.attendees ?? []).join("、") || "无",
+        },
         { key: "location", label: "地点", value: data.location ?? "未指定" },
       ],
     };

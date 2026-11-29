@@ -28,6 +28,7 @@
 ## Design
 
 涉及文件：
+
 - `LICENSE`：标准 MIT License 文本，版权年份 2026，持有者 "CalenderJS Contributors"（和 `skills/calenderjs-usage/LICENSE` 用的措辞一致）。
 - `CONTRIBUTING.md`：开发环境设置（pnpm、Node 版本要求，抄 AGENTS.md 的"项目开发规范"一节）、RFC 驱动开发流程概述（详细规则链接到 AGENTS.md，不重复）、提交 PR 前的检查清单（test/lint/typecheck/validate:docs）、commit message 风格（本次会话的提交已经在用 Conventional Commits 风格，建议延续）。
 - `CODE_OF_CONDUCT.md`：Contributor Covenant 2.1 标准文本，联系方式占位处明确标注"待维护者补充"，不虚构一个邮箱。

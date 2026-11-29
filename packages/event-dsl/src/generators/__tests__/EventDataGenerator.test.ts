@@ -48,7 +48,9 @@ describe("EventDataGenerator", () => {
       expect(event.icon).toBe("meeting");
       expect(event.startTime).toBeInstanceOf(Date);
       expect(event.endTime).toBeInstanceOf(Date);
-      expect(event.endTime.getTime() - event.startTime.getTime()).toBe(60 * 60 * 1000);
+      expect(event.endTime.getTime() - event.startTime.getTime()).toBe(
+        60 * 60 * 1000,
+      );
 
       // 验证 data
       expect(event.data).toBeDefined();
@@ -216,9 +218,15 @@ fields:
       }));
 
       expect(events).toHaveLength(3);
-      expect(events[0].startTime.toISOString()).toBe("2026-10-01T08:00:00.000Z");
-      expect(events[1].startTime.toISOString()).toBe("2026-10-01T09:00:00.000Z");
-      expect(events[2].startTime.toISOString()).toBe("2026-10-01T10:00:00.000Z");
+      expect(events[0].startTime.toISOString()).toBe(
+        "2026-10-01T08:00:00.000Z",
+      );
+      expect(events[1].startTime.toISOString()).toBe(
+        "2026-10-01T09:00:00.000Z",
+      );
+      expect(events[2].startTime.toISOString()).toBe(
+        "2026-10-01T10:00:00.000Z",
+      );
       expect(events[0].data?.slotIndex).toBe(1);
       expect(events[1].data?.slotIndex).toBe(2);
       expect(events[2].data?.slotIndex).toBe(3);

@@ -27,6 +27,7 @@ RFC-0026 把 `mode` attribute/property 加到了 `packages/calendar/src/Calendar
 ## Design
 
 涉及文件：
+
 - `packages/vue/src/types.ts`：`CalendarProps` 加 `mode?: "readonly" | "editable"`。
 - `packages/vue/src/Calendar.vue`：`syncProps()` 里加 `if (props.mode !== undefined) element.mode = props.mode;`；新增对应的 `watch`；`onMounted` 的初始同步已经调用 `syncProps()`，不需要额外改动。
 - `packages/vue/src/__tests__/Calendar.test.ts`：新增 `mode` prop 透传测试。

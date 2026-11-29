@@ -1,6 +1,10 @@
 import { test, expect, openDemo, eventSelector } from "./fixtures";
 
-for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]]) {
+for (const [label, view] of [
+  ["月", "month"],
+  ["周", "week"],
+  ["日", "day"],
+]) {
   test(`E02 E03 ${label}视图切换、导航与今天`, async ({ page }) => {
     await openDemo(page);
     await page.getByRole("button", { name: label, exact: true }).click();
@@ -8,7 +12,10 @@ for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]])
     await expect(events).toHaveCount(2);
     await expect(events.first()).toContainText("团队会议");
     await expect(events.last()).toContainText("客户演示");
-    await expect(events.first()).toHaveCSS("background-color", "rgb(66, 133, 244)");
+    await expect(events.first()).toHaveCSS(
+      "background-color",
+      "rgb(66, 133, 244)",
+    );
     if (view !== "month") {
       await expect(events.first()).toContainText("10:00");
       await expect(events.last()).toContainText("14:00");
@@ -36,8 +43,9 @@ for (const [label, view] of [["月", "month"], ["周", "week"], ["日", "day"]])
     await openDemo(page);
     await page.getByRole("button", { name: label, exact: true }).click();
     const callbacks: string[] = [];
-    page.on("console", message => {
-      if (message.text().startsWith("Event clicked:")) callbacks.push(message.text());
+    page.on("console", (message) => {
+      if (message.text().startsWith("Event clicked:"))
+        callbacks.push(message.text());
     });
     await page.locator(`.${view}-view-event`).first().click();
     await expect.poll(() => callbacks.length).toBe(1);

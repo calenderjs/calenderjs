@@ -46,6 +46,7 @@
 WeekView/DayView 本身调用不到 `proposeEventUpdate`——全仓库该方法只有一个真实调用点：`Calendar.wsx:333` 的 `handleChildEventUpdateRequest`（拖拽、resize、键盘移动/改时长产生的 `event-update-request` 都汇合于此）。因此不需要"等 RFC-0033/0034 落地后再同步处理 DayView/resize"——改这一处，WeekView、DayView（无论当前走原生 DnD 还是未来的 pointer-event）、resize、键盘路径在同一次改动里一起生效，不存在"部分视图已跳过校验、部分视图仍全量校验"的中间状态。
 
 涉及文件：
+
 - `packages/calendar/src/Calendar.wsx`（以及 `Calendar.wsx.d.ts:27` 的同名签名，两处要同步改）：
   - `proposeEventUpdate(event, options?: { skipValidation?: boolean })`——`skipValidation` 默认 `false`，为真时跳过 `validateEventForUpdate` 这一步，只保留 `editable` 权限检查。现有调用方（含测试里直接调用的两处）不传这个参数，行为不变。
   - `event-update-denied` 本身继续从 Calendar 宿主 `dispatchEvent`（供外部应用监听，行为不变），拒绝时由 `e.target` 取得请求来源视图并直接调用其 `showUpdateRejected(eventId)`，不依赖事件冒泡/派发。WeekView、DayView 与 RFC-0036 接入的 MonthView 都实现该方法；RFC-0026 readonly 拒绝路径复用同一出口。

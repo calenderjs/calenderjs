@@ -81,7 +81,9 @@
   justify-content: center;
   cursor: pointer;
   color: var(--calenderjs-text-secondary);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .theme-toggle:hover {

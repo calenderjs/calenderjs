@@ -5,7 +5,9 @@ import { createElement, createRef } from "react";
 import { Calendar, type CalendarRef } from "../Calendar";
 import type { Event } from "@calenderjs/event-model";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -58,9 +60,7 @@ describe("RFC-0039 Calendar onEventEditRequest 转发", () => {
     });
 
     expect(onEventEditRequest).toHaveBeenCalledTimes(1);
-    expect(onEventEditRequest.mock.calls[0][0].detail.event).toEqual(
-      fakeEvent,
-    );
+    expect(onEventEditRequest.mock.calls[0][0].detail.event).toEqual(fakeEvent);
   });
 
   it("未传 onEventEditRequest 时派发事件不报错", () => {
@@ -126,7 +126,10 @@ describe("RFC-0044 Calendar 更新提议转发", () => {
     const element = ref.current!.getElement() as HTMLElement & {
       canPerformAction: (action: string, event: Event) => boolean;
     };
-    const canPerformAction = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
+    const canPerformAction = vi
+      .fn()
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(false);
     element.canPerformAction = canPerformAction;
 
     expect(ref.current!.canPerformAction("editable", fakeEvent)).toBe(true);
@@ -171,7 +174,11 @@ describe("RFC-0044 Calendar 更新提议转发", () => {
     const onEventUpdate = vi.fn();
     const onEventUpdateDenied = vi.fn();
     const onEventUpdateError = vi.fn();
-    const ref = mount({ onEventUpdate, onEventUpdateDenied, onEventUpdateError });
+    const ref = mount({
+      onEventUpdate,
+      onEventUpdateDenied,
+      onEventUpdateError,
+    });
     const element = ref.current!.getElement()!;
     const denied = new CustomEvent("event-update-denied", {
       detail: { event: fakeEvent },
@@ -219,18 +226,22 @@ describe("RFC-0044 Calendar 更新提议转发", () => {
 describe("RFC-0026 mode prop 透传", () => {
   it("mode prop 透传到底层 wsx-calendar property", () => {
     const ref = mount({ mode: "readonly" });
-    const element = ref.current?.getElement() as (HTMLElement & {
-      mode?: string;
-    }) | null;
+    const element = ref.current?.getElement() as
+      | (HTMLElement & {
+          mode?: string;
+        })
+      | null;
 
     expect(element?.mode).toBe("readonly");
   });
 
   it("未指定 mode 时不设置该 property（保持底层默认值）", () => {
     const ref = mount({});
-    const element = ref.current?.getElement() as (HTMLElement & {
-      mode?: string;
-    }) | null;
+    const element = ref.current?.getElement() as
+      | (HTMLElement & {
+          mode?: string;
+        })
+      | null;
 
     expect(element?.mode).toBeUndefined();
   });

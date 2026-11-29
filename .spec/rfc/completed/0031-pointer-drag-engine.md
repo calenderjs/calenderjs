@@ -36,11 +36,13 @@
 ## Design
 
 涉及文件：
+
 - 新增 `packages/calendar/src/utils/pointer-drag.ts`：核心拖拽状态机。
 - 新增 `packages/calendar/src/utils/pointer-drag.test.ts`：单元测试。
 - 不改动 `WeekView.wsx`/`DayView.wsx`——留给子 RFC 0032/0033/0034。
 
 技术要点：
+
 - 用 `pointerdown`（而非 `mousedown`/`touchstart`）作为起点，同时兼容鼠标和触控板，且原生支持 `setPointerCapture`。
 - `onMove` 回调给相对位移（dx/dy）而非绝对坐标，调用方自行换算成"第几小时格"/"第几天列"，引擎本身不耦合网格布局。
 - 清理：无论 `pointerup`/`pointercancel`，都必须移除 `pointermove`/`pointerup`/`pointercancel` 监听器，避免泄漏。

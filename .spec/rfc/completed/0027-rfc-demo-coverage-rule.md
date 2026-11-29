@@ -34,6 +34,7 @@
 ## Design
 
 涉及文件：
+
 - `AGENTS.md`：在"行为准则"章节新增一条金科玉律（RFC 驱动开发那条下面），文字对齐现有中文行文风格。
 - `demos/react/src/App.tsx`：**不改动**——默认视图保持 `"month"`，因为 MonthView 现已有完整拖拽/resize/keyboard-edit，不存在"打开即只读"的问题，无需再改默认视图或加引导文案。
 - `specify` 全局 skill 模板：**不改动**——跨项目共享文件，见上方"范围修正记录 2"。

@@ -72,19 +72,22 @@ describe("RFC-0039 event-edit-request", () => {
     expect(editRequest).not.toHaveBeenCalled();
   });
 
-  it.each(VIEWS)("%s 视图 Enter/Space 派发 event-edit-request", async (view) => {
-    for (const key of ["Enter", " "]) {
-      const element = await eventElement(view);
-      const { editRequest, click } = listen();
-      element.dispatchEvent(
-        new KeyboardEvent("keydown", { key, bubbles: true, composed: true }),
-      );
-      expect(editRequest).toHaveBeenCalledTimes(1);
-      expect(click).not.toHaveBeenCalled();
-      calendar.removeEventListener("event-edit-request", editRequest);
-      calendar.removeEventListener("event-click", click);
-    }
-  });
+  it.each(VIEWS)(
+    "%s 视图 Enter/Space 派发 event-edit-request",
+    async (view) => {
+      for (const key of ["Enter", " "]) {
+        const element = await eventElement(view);
+        const { editRequest, click } = listen();
+        element.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, composed: true }),
+        );
+        expect(editRequest).toHaveBeenCalledTimes(1);
+        expect(click).not.toHaveBeenCalled();
+        calendar.removeEventListener("event-edit-request", editRequest);
+        calendar.removeEventListener("event-click", click);
+      }
+    },
+  );
 
   it("月视图事件可 Tab 聚焦", async () => {
     const element = await eventElement("month");
@@ -94,7 +97,9 @@ describe("RFC-0039 event-edit-request", () => {
   async function monthEventWithDeleteButton() {
     calendar.setAttribute("view", "month");
     await waitForRender();
-    const view = calendar.shadowRoot!.querySelector("wsx-month-view") as HTMLElement & {
+    const view = calendar.shadowRoot!.querySelector(
+      "wsx-month-view",
+    ) as HTMLElement & {
       onEventDelete: () => void;
       events: unknown[];
     };
@@ -122,7 +127,11 @@ describe("RFC-0039 event-edit-request", () => {
     const button = await monthEventWithDeleteButton();
     const { editRequest } = listen();
     button.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true }),
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        composed: true,
+      }),
     );
     expect(editRequest).not.toHaveBeenCalled();
   });

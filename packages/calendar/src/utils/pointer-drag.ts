@@ -22,7 +22,7 @@ export function startPointerDrag(
   handlers: PointerDragHandlers,
   captureTarget?: Element,
 ): void {
-  const target = captureTarget ?? downEvent.currentTarget as Element | null;
+  const target = captureTarget ?? (downEvent.currentTarget as Element | null);
   const pointerId = downEvent.pointerId;
   const startX = downEvent.clientX;
   const startY = downEvent.clientY;
@@ -36,7 +36,11 @@ export function startPointerDrag(
 
   const handleMove = (moveEvent: PointerEvent) => {
     if (moveEvent.pointerId !== pointerId) return;
-    handlers.onMove(moveEvent.clientX - startX, moveEvent.clientY - startY, moveEvent);
+    handlers.onMove(
+      moveEvent.clientX - startX,
+      moveEvent.clientY - startY,
+      moveEvent,
+    );
   };
 
   const handleUp = (upEvent: PointerEvent) => {
@@ -86,6 +90,13 @@ export function elementFromPointDeep(x: number, y: number): Element | null {
 }
 
 /** 在 elementFromPointDeep 命中的节点及其祖先链里找第一个匹配 selector 的元素 */
-export function findMatchAtPoint(x: number, y: number, selector: string): HTMLElement | null {
-  return elementFromPointDeep(x, y)?.closest(selector) as HTMLElement | null ?? null;
+export function findMatchAtPoint(
+  x: number,
+  y: number,
+  selector: string,
+): HTMLElement | null {
+  return (
+    (elementFromPointDeep(x, y)?.closest(selector) as HTMLElement | null) ??
+    null
+  );
 }
