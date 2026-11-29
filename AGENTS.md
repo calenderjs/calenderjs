@@ -105,6 +105,12 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
    - 使用 `pnpm` 运行脚本（`pnpm test`、`pnpm build` 等）
    - Monorepo 任务通过 Turbo 或 `pnpm --filter` 执行
 
+1a. **Git 工作流：feature branch → PR → main（唯一例外：`qingniao` 发布）**
+   - **所有 AI 代理的改动必须走 feature branch + PR 流程**：新建分支、提交、push、`gh pr create`，等 CI（Unit Tests、Typecheck、Build and bundle checks、Lint、E2E Tests）全绿后再合并；不得直接 `git push` 到 `main`。
+   - `main` 配置了 GitHub ruleset（需要 PR + 上述 5 项必过 CI check），对大多数 actor 强制生效。
+   - **唯一例外**：`qingniao`（`pnpm release`）的发布流程——版本提交 + tag 直接 push 到 `main`，不经过 PR。这是刻意的设计：发布本身就是要把版本号变更和 tag 立刻落到 `main` 上，走 PR 反而会引入"tag 已经指向一个还没合并到 main 的 commit"的不一致状态。仓库所有者已经在 ruleset 里把自己配置为 bypass actor，让本地 `qingniao` 发布能直接推送；AI 代理不应该为了绕开这条规则去寻找其它借口把非发布性质的改动也直接推到 `main`。
+   - 除 `qingniao` 发布外，任何"因为是小改动/文档/依赖升级"而想跳过 PR 直接推 `main` 的冲动都应该被拒绝——用这次 feature branch + PR 的方式走一遍，不自行判断"这个够小，可以绕过"。
+
 2. **RFC 驱动开发**
    - 非琐碎变更**必须**先在 `.spec/rfc/` 创建或更新 RFC
    - 严禁无 RFC 支持的重大重构或功能移除
