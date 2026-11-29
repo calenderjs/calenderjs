@@ -365,9 +365,9 @@ The agent kept the documentation shell token-driven and styled only the frame ar
 
 ### Update the site path in the repository guidance
 Status: discussed
-Touches: `AGENTS.md`
+Touches: `.reasongraph/why/docs-agents-md-branch-workflow-rule.md`, `.reasongraph/why/main.md`
 
-The agent corrected the website path from site/ to apps/site/ in the repository guidance to match the current layout.
+The merged guidance change was brought into the local `main` branch so repository workflow documentation stays synchronized.
 
 ### 将日历组件颜色映射到站点主题
 Status: discussed
