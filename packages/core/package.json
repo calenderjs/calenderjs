@@ -1,6 +1,6 @@
 {
   "name": "@calenderjs/core",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "CalenderJS 核心日历组件库 - 基于 Web Components",
   "license": "MIT",
   "repository": {

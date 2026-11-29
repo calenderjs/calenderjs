@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skillId": "calenderjs-usage",
   "channel": "stable",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "source": {
     "repository": "https://github.com/calenderjs/calenderjs"
   },

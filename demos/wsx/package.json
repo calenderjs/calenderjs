@@ -1,6 +1,6 @@
 {
   "name": "@calenderjs/demos-wsx",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "CalenderJS 原生 Web Component 技术 demo（不依赖任何框架）",
   "type": "module",

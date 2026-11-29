@@ -1,6 +1,6 @@
 {
   "name": "@calenderjs/react-event-editor",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "React Event DSL editor powered by Monaco and @calenderjs/monaco-event-dsl",
   "license": "MIT",
   "repository": {
