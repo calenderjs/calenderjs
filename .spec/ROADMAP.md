@@ -136,3 +136,4 @@
 | 0052 | [Demo readonly/editable mode toggle](rfc/completed/0052-demo-mode-toggle.md) | Implemented |
 | 0053 | [Add mode prop to @calenderjs/vue](rfc/completed/0053-vue-mode-prop.md) | Implemented |
 | 0054 | [Add root CONTRIBUTING.md, LICENSE, CODE_OF_CONDUCT.md, CHANGELOG.md](rfc/completed/0054-root-governance-files.md) | Implemented |
+| 0055 | [Add CI-driven npm release workflow (release.yml)](rfc/0055-npm-release-workflow.md) | Approved |

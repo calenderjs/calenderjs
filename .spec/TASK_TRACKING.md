@@ -202,6 +202,10 @@
 - [x] Implement RFC 0052: Demo readonly/editable mode toggle (RFC 0052)
 - [x] Implement RFC 0048: 新增 apps/calendarify：Google/Outlook 日历聚合 SaaS（验证 calenderjs 生产可用性 + 自助注册与订阅分级） (RFC 0048)
 
+## Active
+
+- [ ] Implement RFC 0055: Add CI-driven npm release workflow (release.yml) (RFC 0055)
+
 
 
 
