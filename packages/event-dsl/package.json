@@ -2,6 +2,16 @@
   "name": "@calenderjs/event-dsl",
   "version": "0.3.1",
   "description": "Event DSL - 领域特定语言用于定义事件类型和业务规则",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/event-dsl"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/event-dsl#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

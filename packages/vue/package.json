@@ -2,6 +2,16 @@
   "name": "@calenderjs/vue",
   "version": "0.3.1",
   "description": "Vue 3 wrapper for @calenderjs/calendar Web Component",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calenderjs/calenderjs.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/calenderjs/calenderjs/tree/main/packages/vue#readme",
+  "bugs": {
+    "url": "https://github.com/calenderjs/calenderjs/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `skills/calenderjs-usage/SKILL.md`: an Agent Skill documenting how to consume `@calenderjs/calendar` (and its React/Vue wrappers) from another project.
 - `AGENTS.md`: a golden rule requiring any RFC that changes user-observable behavior to include a demo-update item in its Acceptance section, verified by hand before closing.
 - Calendar `mode` attribute/property (`"readonly" | "editable"`) on `<wsx-calendar>` and the React wrapper, gating drag/resize/keyboard update requests at a single funnel point.
+- `@calenderjs/vue`: `mode` prop added to the Vue wrapper, matching the React wrapper's existing support.
+- `demos/react`: a UI toggle to switch the calendar between `editable` and `readonly` mode, for hands-on comparison in the running demo.
+- `license`, `repository`, `homepage`, and `bugs` fields added to every published package's `package.json`, so the npm registry page for each package links back to this repository.
+
+### Fixed
+
+- `CODE_OF_CONDUCT.md`: replaced the placeholder reporting contact with a link to the GitHub issue tracker.
 
 ## [0.3.1]
 

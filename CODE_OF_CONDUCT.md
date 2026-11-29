@@ -53,7 +53,7 @@ an individual is officially representing the community in public spaces.
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement.
 
-> **Contact**: pending — maintainers have not yet published a reporting contact for this repository. Until one is published here, report issues through the project's GitHub issue tracker.
+> **Contact**: report issues through the project's [GitHub issue tracker](https://github.com/calenderjs/calenderjs/issues).
 
 All complaints will be reviewed and investigated promptly and fairly.
 
