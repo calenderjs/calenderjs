@@ -1,8 +1,17 @@
 import type { Event } from "@calenderjs/event-model";
-import type { EventDetailPlugin, EventDetailDescription } from "./types";
+import type {
+  EventDetailPlugin,
+  EventDetailDescription,
+  EventDetailDescribeOptions,
+} from "./types";
 
 export class EventDetailPluginRegistry {
   private plugins: EventDetailPlugin[] = [];
+  private defaultOptions?: EventDetailDescribeOptions;
+
+  constructor(defaultOptions?: EventDetailDescribeOptions) {
+    this.defaultOptions = defaultOptions;
+  }
 
   register(plugin: EventDetailPlugin): void {
     if (this.plugins.some((p) => p.name === plugin.name)) {
@@ -16,7 +25,10 @@ export class EventDetailPluginRegistry {
   }
 
   /** 按 event.type 查找优先级最高的匹配插件，没有则退到 "*" 默认插件 */
-  describe(event: Event): EventDetailDescription {
+  describe(
+    event: Event,
+    options?: EventDetailDescribeOptions,
+  ): EventDetailDescription {
     const candidates = this.plugins
       .filter((p) => p.type !== "*" && p.supports(event))
       .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
@@ -25,6 +37,19 @@ export class EventDetailPluginRegistry {
     if (!plugin) {
       return { title: event.title, fields: [] };
     }
-    return plugin.describe(event);
+    const mergedOptions: EventDetailDescribeOptions | undefined =
+      this.defaultOptions || options
+        ? {
+            locale: options?.locale ?? this.defaultOptions?.locale,
+            messages:
+              this.defaultOptions?.messages || options?.messages
+                ? {
+                    ...this.defaultOptions?.messages,
+                    ...options?.messages,
+                  }
+                : undefined,
+          }
+        : undefined;
+    return plugin.describe(event, mergedOptions);
   }
 }

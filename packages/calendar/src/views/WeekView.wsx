@@ -18,10 +18,25 @@ import {
 import { upgradeProperties } from "../utils/upgrade-property";
 import { startPointerDrag, findMatchAtPoint } from "../utils/pointer-drag";
 import { DEFAULT_HOUR_CELL_HEIGHT_PX, snapMinuteWithinHour, snapMinutesFromPixelOffset } from "../utils/time-grid";
+import {
+    formatCountMessage,
+    getWeekdayNames,
+    normalizeLocale,
+    parseMessagesInput,
+    resolveCalendarMessages,
+    type CalendarMessages,
+} from "../i18n";
 import styles from "./WeekView.css?inline";
 
 /** 需要在 customElements 升级时补写的公开属性 */
-const UPGRADABLE_PROPS = ["viewDate", "events", "selectedDate", "user"] as const;
+const UPGRADABLE_PROPS = [
+    "viewDate",
+    "events",
+    "selectedDate",
+    "user",
+    "locale",
+    "messages",
+] as const;
 
 /**
  * 周视图组件
@@ -30,7 +45,7 @@ const UPGRADABLE_PROPS = ["viewDate", "events", "selectedDate", "user"] as const
 export default class WeekView extends WebComponent {
     // ========== 观察的属性 ==========
     static get observedAttributes() {
-        return ["view-date", "events", "selected-date", "user"];
+        return ["view-date", "events", "selected-date", "user", "locale", "messages"];
     }
 
     // ========== 内部状态 ==========
@@ -48,6 +63,8 @@ export default class WeekView extends WebComponent {
         email: "john.doe@example.com",
         role: "user",
     };
+    @state private _locale: string | null = null;
+    @state private _messages: Partial<CalendarMessages> | null = null;
     // 保存"今天"的日期，确保在切换视图时不会改变
     private readonly _today: Date;
 
@@ -106,6 +123,27 @@ export default class WeekView extends WebComponent {
                 console.error("Invalid user JSON:", value);
             }
         }
+    }
+
+    get locale(): string | undefined {
+        return this._locale ?? undefined;
+    }
+    set locale(value: string | undefined | null) {
+        this._locale = normalizeLocale(value) ?? null;
+    }
+
+    get messages(): Partial<CalendarMessages> | undefined {
+        return this._messages ?? undefined;
+    }
+    set messages(value: Partial<CalendarMessages> | string | undefined | null) {
+        this._messages = parseMessagesInput(value) ?? null;
+    }
+
+    private get resolvedMessages(): CalendarMessages {
+        return resolveCalendarMessages(
+            this._locale ?? undefined,
+            this._messages ?? undefined,
+        );
     }
 
     // ========== 私有属性 ==========
@@ -256,6 +294,12 @@ export default class WeekView extends WebComponent {
                     this.user = newValue;
                 }
                 break;
+            case "locale":
+                this.locale = newValue;
+                break;
+            case "messages":
+                this.messages = newValue;
+                break;
         }
     }
 
@@ -281,6 +325,16 @@ export default class WeekView extends WebComponent {
         const userAttr = this.getAttribute("user");
         if (userAttr) {
             this.user = userAttr;
+        }
+
+        const localeAttr = this.getAttribute("locale");
+        if (localeAttr !== null) {
+            this.locale = localeAttr;
+        }
+
+        const messagesAttr = this.getAttribute("messages");
+        if (messagesAttr !== null) {
+            this.messages = messagesAttr;
         }
     }
 
@@ -556,6 +610,8 @@ export default class WeekView extends WebComponent {
 
     // ========== 渲染 ==========
     render() {
+        const messages = this.resolvedMessages;
+        const weekDays = getWeekdayNames(this._locale ?? undefined);
         return (
             <div
                 class="week-view"
@@ -597,17 +653,7 @@ export default class WeekView extends WebComponent {
                                     class="week-view-day-name"
                                     key={`week-header-name-${dayKey}`}
                                 >
-                                    {
-                                        [
-                                            "日",
-                                            "一",
-                                            "二",
-                                            "三",
-                                            "四",
-                                            "五",
-                                            "六",
-                                        ][normalizedDate.getDay()]
-                                    }
+                                    {weekDays[normalizedDate.getDay()]}
                                 </div>
                                 <div
                                     class="week-view-day-date"
@@ -619,7 +665,10 @@ export default class WeekView extends WebComponent {
                                     class="week-view-day-events-count"
                                     key={`week-header-count-${dayKey}`}
                                 >
-                                    {dayEvents.length} 个事件
+                                    {formatCountMessage(
+                                        messages.eventCount,
+                                        dayEvents.length,
+                                    )}
                                 </div>
                             </div>
                         );
@@ -763,7 +812,7 @@ export default class WeekView extends WebComponent {
                                                 <div
                                                     class="week-view-resize-handle"
                                                     key={`time-slot-event-${event.id}-resize`}
-                                                    title="拖拽修改时长"
+                                                    title={messages.resizeEvent}
                                                 ></div>
                                             </div>
                                         );

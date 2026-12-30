@@ -40,6 +40,9 @@ const INITIAL_EVENTS: CalendarEvent[] = [
 const calendar = document.getElementById("calendar") as WsxCalendarElement;
 const actionLog = document.getElementById("action-log") as HTMLDivElement;
 const detailPanel = document.getElementById("detail-panel") as HTMLDivElement;
+const localeToggleBtn = document.getElementById(
+  "locale-toggle-btn",
+) as HTMLButtonElement;
 const backdrop = document.getElementById("edit-backdrop") as HTMLDivElement;
 const dialogTitleInput = document.getElementById(
   "edit-title-input",
@@ -52,6 +55,22 @@ const cancelBtn = document.getElementById(
 
 let editingEventId: string | null = null;
 let events: CalendarEvent[] = INITIAL_EVENTS;
+let currentLocale: string | undefined = undefined;
+let selectedEvent: CalendarEvent | null = null;
+
+function renderDetail(event: CalendarEvent) {
+  const description = detailRegistry.describe(event, {
+    locale: currentLocale,
+  });
+  detailPanel.innerHTML = `
+    <h3>${description.title}</h3>
+    <ul>
+      ${description.fields
+        .map((f) => `<li><strong>${f.label}:</strong> ${f.value}</li>`)
+        .join("")}
+    </ul>
+  `;
+}
 
 function setEvents(next: CalendarEvent[]) {
   events = next;
@@ -87,15 +106,22 @@ calendar.addEventListener("event-edit-request", (e: Event) => {
 
 calendar.addEventListener("event-click", (e: Event) => {
   const detail = (e as CustomEvent<{ event: CalendarEvent }>).detail;
-  const description = detailRegistry.describe(detail.event);
-  detailPanel.innerHTML = `
-    <h3>${description.title}</h3>
-    <ul>
-      ${description.fields
-        .map((f) => `<li><strong>${f.label}:</strong> ${f.value}</li>`)
-        .join("")}
-    </ul>
-  `;
+  selectedEvent = detail.event;
+  renderDetail(detail.event);
+});
+
+localeToggleBtn.addEventListener("click", () => {
+  currentLocale = currentLocale === "en" ? undefined : "en";
+  if (currentLocale) {
+    calendar.setAttribute("locale", currentLocale);
+    localeToggleBtn.textContent = "🌐 English";
+  } else {
+    calendar.removeAttribute("locale");
+    localeToggleBtn.textContent = "🌐 中文";
+  }
+  if (selectedEvent) {
+    renderDetail(selectedEvent);
+  }
 });
 
 calendar.addEventListener("event-update", (e: Event) => {

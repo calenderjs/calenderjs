@@ -161,4 +161,80 @@ describe("built-in plugins", () => {
       defaultPlugin.describe(event).fields.find((f) => f.key === "data")?.value,
     ).toBe("{}");
   });
+
+  it("locale='en' 时 defaultPlugin 和 appointmentPlugin 不包含中文文本或中文标点", () => {
+    const event = makeEvent({
+      title: "Team Sync",
+      data: {
+        attendees: ["a@example.com", "b@example.com"],
+        location: "Room A",
+      },
+    });
+    const hanOrPause = /[\u4e00-\u9fff\u3001]/;
+
+    const defaultDesc = defaultPlugin.describe(event, { locale: "en" });
+    expect(defaultDesc.fields.map((f) => f.label)).toEqual([
+      "Start time",
+      "End time",
+      "Additional data",
+    ]);
+    for (const f of defaultDesc.fields) {
+      expect(f.label).not.toMatch(hanOrPause);
+      expect(f.value).not.toMatch(hanOrPause);
+    }
+
+    const apptDesc = appointmentPlugin.describe(event, { locale: "en" });
+    expect(apptDesc.fields.map((f) => f.label)).toEqual([
+      "Start time",
+      "End time",
+      "Attendees",
+      "Location",
+    ]);
+    expect(apptDesc.fields.find((f) => f.key === "attendees")?.value).toBe(
+      "a@example.com, b@example.com",
+    );
+    for (const f of apptDesc.fields) {
+      expect(f.label).not.toMatch(hanOrPause);
+      expect(f.value).not.toMatch(hanOrPause);
+    }
+
+    const emptyAppt = appointmentPlugin.describe(
+      makeEvent({ title: "Team Sync", data: {} }),
+      { locale: "en" },
+    );
+    expect(emptyAppt.fields.find((f) => f.key === "attendees")?.value).toBe(
+      "None",
+    );
+    expect(emptyAppt.fields.find((f) => f.key === "location")?.value).toBe(
+      "Not specified",
+    );
+  });
+
+  it("EventDetailPluginRegistry 支持默认 locale/messages 与调用级覆盖", () => {
+    const registry = new EventDetailPluginRegistry({
+      locale: "en",
+      messages: { detailLocation: "Where" },
+    });
+    registry.register(appointmentPlugin);
+    registry.register(defaultPlugin);
+
+    const enResult = registry.describe(makeEvent({ title: "Sync" }));
+    expect(enResult.fields.find((f) => f.key === "location")?.label).toBe(
+      "Where",
+    );
+    expect(enResult.fields.find((f) => f.key === "attendees")?.label).toBe(
+      "Attendees",
+    );
+
+    const zhOverride = registry.describe(makeEvent({ title: "Sync" }), {
+      locale: "zh-CN",
+      messages: { detailLocation: "会议地点" },
+    });
+    expect(zhOverride.fields.find((f) => f.key === "location")?.label).toBe(
+      "会议地点",
+    );
+    expect(zhOverride.fields.find((f) => f.key === "attendees")?.label).toBe(
+      "参与者",
+    );
+  });
 });

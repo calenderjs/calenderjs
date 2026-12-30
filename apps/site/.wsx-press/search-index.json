@@ -5,7 +5,7 @@
       "title": "Getting Started",
       "category": "guide",
       "route": "/docs/guide/getting-started",
-      "content": "快速开始\n\n本指南帮助你在 5 分钟内运行第一个 CalenderJS 日历与 Event DSL。\n\n 安装\n\n在已有项目中安装所需包：\n\n\n\n 使用日历组件\n\n在 HTML 中直接使用 Web Component：\n\n\n\n或通过 React 包装器：\n\n\n\n 使用 Event DSL\n\n定义事件类型并编译为 Data Model：\n\n\n\n 下一步\n\n- DSL 语法指南./dsl-guide.md\n- 演示站点/demos 查看完整 DSL → 日历流程"
+      "content": "快速开始\n\n本指南帮助你在 5 分钟内运行第一个 CalenderJS 日历与 Event DSL。\n\n 安装\n\n在已有项目中安装所需包：\n\n\n\n 使用日历组件\n\n在 HTML 中直接使用 Web Component：\n\n\n\n或通过 React 包装器：\n\n\n\n 国际化（locale / messages）\n\n未设置 locale 时保持中文默认输出；传入 BCP 47 locale（如 \"en\"）即可切换为英文默认值并使用 Intl.DateTimeFormat 格式化标题与星期名，同时支持通过 messages 覆盖任意 UI 文案：\n\n\n\n\n\n\n\n 使用 Event DSL\n\n定义事件类型并编译为 Data Model：\n\n\n\n 下一步\n\n- DSL 语法指南./dsl-guide.md\n- 演示站点/demos 查看完整 DSL → 日历流程"
     },
     {
       "id": "guide/dsl-guide",

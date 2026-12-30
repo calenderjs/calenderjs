@@ -1,32 +1,40 @@
 import type { Event } from "@calenderjs/event-model";
-import type { EventDetailPlugin, EventDetailDescription } from "./types";
-
-function formatDateTime(date: Date): string {
-  return date.toLocaleString();
-}
+import type {
+  EventDetailPlugin,
+  EventDetailDescription,
+  EventDetailDescribeOptions,
+} from "./types";
+import { formatEventDateTime, resolveCalendarMessages } from "../i18n";
 
 /** 兜底插件：没有具体类型插件匹配时，展示通用字段 */
 export const defaultPlugin: EventDetailPlugin = {
   name: "default",
   type: "*",
   supports: () => true,
-  describe(event: Event): EventDetailDescription {
+  describe(
+    event: Event,
+    options?: EventDetailDescribeOptions,
+  ): EventDetailDescription {
+    const messages = resolveCalendarMessages(
+      options?.locale,
+      options?.messages,
+    );
     return {
       title: event.title,
       fields: [
         {
           key: "startTime",
-          label: "开始时间",
-          value: formatDateTime(event.startTime),
+          label: messages.detailStartTime,
+          value: formatEventDateTime(event.startTime, options?.locale),
         },
         {
           key: "endTime",
-          label: "结束时间",
-          value: formatDateTime(event.endTime),
+          label: messages.detailEndTime,
+          value: formatEventDateTime(event.endTime, options?.locale),
         },
         {
           key: "data",
-          label: "附加数据",
+          label: messages.detailData,
           value: JSON.stringify(event.data ?? {}),
         },
       ],
@@ -40,7 +48,14 @@ export const appointmentPlugin: EventDetailPlugin = {
   type: "meeting",
   priority: 0,
   supports: (event: Event) => event.type === "meeting",
-  describe(event: Event): EventDetailDescription {
+  describe(
+    event: Event,
+    options?: EventDetailDescribeOptions,
+  ): EventDetailDescription {
+    const messages = resolveCalendarMessages(
+      options?.locale,
+      options?.messages,
+    );
     const data = (event.data ?? {}) as {
       attendees?: string[];
       location?: string;
@@ -50,20 +65,26 @@ export const appointmentPlugin: EventDetailPlugin = {
       fields: [
         {
           key: "startTime",
-          label: "开始时间",
-          value: formatDateTime(event.startTime),
+          label: messages.detailStartTime,
+          value: formatEventDateTime(event.startTime, options?.locale),
         },
         {
           key: "endTime",
-          label: "结束时间",
-          value: formatDateTime(event.endTime),
+          label: messages.detailEndTime,
+          value: formatEventDateTime(event.endTime, options?.locale),
         },
         {
           key: "attendees",
-          label: "参与者",
-          value: (data.attendees ?? []).join("、") || "无",
+          label: messages.detailAttendees,
+          value:
+            (data.attendees ?? []).join(messages.detailListSeparator) ||
+            messages.detailEmptyAttendees,
         },
-        { key: "location", label: "地点", value: data.location ?? "未指定" },
+        {
+          key: "location",
+          label: messages.detailLocation,
+          value: data.location ?? messages.detailEmptyLocation,
+        },
       ],
     };
   },

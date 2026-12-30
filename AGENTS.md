@@ -138,6 +138,13 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
 - 验证新能力时，**不得只跑 React demo 就算验证过**：涉及跨框架可用性的改动，必须同时在原生 WSX demo（如 `apps/site/src/components/pages/DemosPage.wsx`）和已存在的框架 demo（`demos/react/`、`demos/vue/` 如存在）中实际验证，缺一个消费方式没验证就不能称"验证完成"。
 - 违反本条（即把本该框架中立的能力做成只有 React 能用）属于设计错误，须重新设计，不得以"React 先做、其它框架以后补"为由绕过。
 
+4b. **国际化与 UI 文案规范（RFC-0055）**
+
+- **严禁**在 `packages/calendar`、`packages/react`、`packages/vue` 中新增硬编码中文（或单一语言）UI 文案；所有面向用户的按钮、标签、计数、tooltip、日期/星期格式、SSR 占位符与内置事件详情插件文案必须统一经过 `packages/calendar/src/i18n.ts`（`CalendarMessages`、`resolveCalendarMessages`、`formatCountMessage` 与 `Intl.DateTimeFormat` 封装函数）。
+- **保持向后兼容**：未设置 `locale` 时保持现有中文默认输出；设置 `locale="en"`（或其他非 `zh` 的 BCP 47 标签）时，组件 UI、SSR 占位符与内置详情插件不得包含中文字符或中文标点（如 `、`）。
+- **React SSR 安全**：`@calenderjs/react` 顶层只能使用 `import type` 引入 `@calenderjs/calendar` 的类型，运行时注册必须保留在客户端 `useEffect` 的动态 `import("@calenderjs/calendar")` 中，避免 Next.js 等 SSR 环境因访问 `HTMLElement` 报错。
+- **同步消费者文档**：任何公开 prop、attribute、事件或能力变更必须同步更新 `skills/calenderjs-usage/SKILL.md` 及对应包的 `README.md`。
+
 5. **不变量（任何任务均适用）**
    - 日历包：`@calenderjs/calendar`（不是 `@calenderjs/core`）
    - Web Component 标签：`wsx-calendar`
@@ -147,13 +154,15 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
 
 6. **任务路由**
 
-   | 任务       | 主要文件                                 |
-   | ---------- | ---------------------------------------- |
-   | 日历视图   | `packages/calendar/src/views/*.wsx`      |
-   | 日历 API   | `packages/calendar/src/Calendar.wsx`     |
-   | Event 模型 | `packages/event-model/src/Event.ts`      |
-   | DSL 语法   | `packages/event-dsl/src/event-dsl.pegjs` |
-   | React 封装 | `packages/react/src/`                    |
+   | 任务        | 主要文件                                 |
+   | ----------- | ---------------------------------------- |
+   | 日历视图    | `packages/calendar/src/views/*.wsx`      |
+   | 日历 API    | `packages/calendar/src/Calendar.wsx`     |
+   | 国际化/文案 | `packages/calendar/src/i18n.ts`          |
+   | Event 模型  | `packages/event-model/src/Event.ts`      |
+   | DSL 语法    | `packages/event-dsl/src/event-dsl.pegjs` |
+   | React 封装  | `packages/react/src/`                    |
+   | Vue 封装    | `packages/vue/src/`                      |
 
    非琐碎任务开始前按序阅读：`docs/llm-guide.md` → `.spec/TASK_TRACKING.md` → 相关 RFC → 本文档。
 

@@ -7,6 +7,7 @@ import type { Event, ValidationResult } from "@calenderjs/event-model";
 import { User } from "@calenderjs/core";
 import { EventTypeAST } from "@calenderjs/event-dsl";
 import { EventRuntime } from "@calenderjs/event-runtime";
+import type { CalendarMessages } from "./i18n";
 
 declare class Calendar extends ReactiveWebComponent {
   eventTypeDefinitions?: string | EventTypeAST | EventTypeAST[] | null;
@@ -16,6 +17,9 @@ declare class Calendar extends ReactiveWebComponent {
   events: Event[];
   displayEvents: Event[];
   user?: User;
+  mode: "readonly" | "editable";
+  locale?: string;
+  messages?: Partial<CalendarMessages>;
   defaultView: "month" | "week" | "day";
   currentView: "month" | "week" | "day";
   currentDate: Date;

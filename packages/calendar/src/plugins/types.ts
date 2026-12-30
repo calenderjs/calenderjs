@@ -1,4 +1,13 @@
 import type { Event } from "@calenderjs/event-model";
+import type { CalendarMessages } from "../i18n";
+
+/** describe() 的可选本地化参数 */
+export interface EventDetailDescribeOptions {
+  /** BCP 47 语言标签；未设置时保持现有中文默认输出 */
+  locale?: string;
+  /** 可覆盖的详情标签与兜底文案 */
+  messages?: Partial<CalendarMessages>;
+}
 
 /** 一个详情字段的结构化描述，host 拿这个去渲染，自己决定用什么 UI 组件 */
 export interface EventDetailField {
@@ -26,5 +35,8 @@ export interface EventDetailPlugin {
    * 把 event 翻译成结构化描述。
    * 纯函数：不操作 DOM，不返回字符串拼接的 HTML，不依赖任何渲染框架。
    */
-  describe(event: Event): EventDetailDescription;
+  describe(
+    event: Event,
+    options?: EventDetailDescribeOptions,
+  ): EventDetailDescription;
 }

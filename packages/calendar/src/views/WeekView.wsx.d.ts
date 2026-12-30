@@ -5,12 +5,15 @@
 import { WebComponent } from "@wsxjs/wsx-core";
 import type { Event } from "@calenderjs/event-model";
 import type { User } from "@calenderjs/core";
+import type { CalendarMessages } from "../i18n";
 
 declare class WeekView extends WebComponent {
   viewDate: Date | string;
   events: Event[] | string;
   selectedDate?: Date | string;
   user?: User | string;
+  locale?: string;
+  messages?: Partial<CalendarMessages> | string;
 }
 
 export default WeekView;

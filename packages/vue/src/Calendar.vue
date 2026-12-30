@@ -21,6 +21,7 @@
 import { ref, watch, onMounted, onUnmounted } from "vue";
 import type { Event } from "@calenderjs/event-model";
 import type { User } from "@calenderjs/core";
+import type { CalendarMessages } from "@calenderjs/calendar";
 import type { CalendarProps } from "./types";
 
 // 延迟加载 Web Component，只在客户端注册
@@ -39,6 +40,8 @@ type WsxCalendarElement = HTMLElement & {
   user?: User;
   eventTypeDefinitions?: unknown;
   mode?: "readonly" | "editable";
+  locale?: string;
+  messages?: Partial<CalendarMessages>;
   getEvents?: () => Event[];
   getEventDSL?: () => string | unknown | null;
   addEvent?: (event: Event) => boolean;
@@ -83,6 +86,12 @@ function syncProps() {
   }
   if (props.mode !== undefined) {
     element.mode = props.mode;
+  }
+  if (props.locale !== undefined) {
+    element.locale = props.locale;
+  }
+  if (props.messages !== undefined) {
+    element.messages = props.messages;
   }
 }
 
@@ -145,6 +154,25 @@ watch(
       calendarRef.value.mode = mode;
     }
   },
+);
+
+watch(
+  () => props.locale,
+  (locale) => {
+    if (calendarRef.value) {
+      calendarRef.value.locale = locale;
+    }
+  },
+);
+
+watch(
+  () => props.messages,
+  (messages) => {
+    if (calendarRef.value) {
+      calendarRef.value.messages = messages;
+    }
+  },
+  { deep: true },
 );
 
 const handleDateChange = (e: globalThis.Event) => emit("date-change", e as CustomEvent<{ date: Date }>);

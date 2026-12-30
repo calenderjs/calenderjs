@@ -5,6 +5,7 @@
 import type { Event } from "@calenderjs/event-model";
 import { User } from "@calenderjs/core";
 import { EventTypeAST } from "@calenderjs/event-dsl";
+import type { CalendarMessages } from "./i18n";
 
 /**
  * Calendar 组件属性
@@ -21,6 +22,15 @@ export interface CalendarProps {
 
   /** 用户上下文（用于权限验证） */
   user?: User;
+
+  /** 编辑模式 */
+  mode?: "readonly" | "editable";
+
+  /** BCP 47 语言标签 */
+  locale?: string;
+
+  /** 可覆盖的 UI 文案 */
+  messages?: Partial<CalendarMessages>;
 
   /** 默认视图 */
   defaultView?: "month" | "week" | "day";

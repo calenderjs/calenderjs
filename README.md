@@ -180,11 +180,11 @@ import type { Event } from "@calenderjs/event-model";
 function App() {
   const events: Event[] = [/* ... */];
 
-  return <Calendar view="month" events={events} />;
+  return <Calendar view="month" events={events} locale="en" />;
 }
 ```
 
-详见 [packages/react/README.md](./packages/react/README.md)。
+未设置 `locale` 时保留中文默认文案；传入 BCP 47 `locale`（如 `"en"`）即可通过 `Intl.DateTimeFormat` 格式化标题与星期名，并可用 `messages` 覆盖任意 UI 文案。详见 [packages/react/README.md](./packages/react/README.md) 与 [packages/vue/README.md](./packages/vue/README.md)。
 
 ### Event DSL
 
@@ -243,26 +243,28 @@ const compiled = compile(ast);
 
 ### RFC 文档
 
-| RFC                                                                          | 标题                      | 状态                       |
-| ---------------------------------------------------------------------------- | ------------------------- | -------------------------- |
-| [0002](./.spec/rfc/completed/0002-event-dsl.md)                              | Event DSL                 | Implemented（已归档）      |
-| [0004](./.spec/rfc/completed/0004-react-demo-site.md)                        | React Package & Demo      | Implemented                |
-| [0005](./.spec/rfc/completed/0005-calendar-component.md)                     | Calendar Component        | Implemented                |
-| [0008](./.spec/rfc/completed/0008-calendar-component-api-redesign.md)        | Calendar API 重新设计     | Implemented                |
-| [0010](./.spec/rfc/completed/0010-week-view-layout-fix.md)                   | Week View 布局修复        | Implemented                |
-| [0013](./.spec/rfc/completed/0013-fix-today-handling.md)                     | 今天高亮修复              | Implemented                |
-| [0011](./.spec/rfc/completed/0011-event-data-model-integration.md)           | Event 数据模型与 DSL 集成 | Implemented                |
-| [0017](./.spec/rfc/completed/0017-calendar-follow-ons.md)                    | Calendar 后续 Umbrella    | Implemented                |
-| [0012](./.spec/rfc/completed/0012-calendar-plugin-mechanism.md)              | Calendar 插件机制         | Implemented                |
-| [0014](./.spec/rfc/completed/0014-event-runtime-timezone-field-semantics.md) | EventRuntime 时间字段时区 | Implemented                |
-| [0015](./.spec/rfc/completed/0015-react-demo-e2e.md)                         | React Demo 浏览器 E2E     | Implemented                |
-| [0016](./.spec/rfc/completed/0016-week-view-column-alignment.md)             | 周视图表头与时段列对齐    | Implemented                |
-| [0003](../site/.spec/rfc/0003-multi-tenant-service.md)                       | Multi-Tenant Service      | Future（规格在 `../site`） |
+| RFC                                                                          | 标题                               | 状态                       |
+| ---------------------------------------------------------------------------- | ---------------------------------- | -------------------------- |
+| [0002](./.spec/rfc/completed/0002-event-dsl.md)                              | Event DSL                          | Implemented（已归档）      |
+| [0004](./.spec/rfc/completed/0004-react-demo-site.md)                        | React Package & Demo               | Implemented                |
+| [0005](./.spec/rfc/completed/0005-calendar-component.md)                     | Calendar Component                 | Implemented                |
+| [0008](./.spec/rfc/completed/0008-calendar-component-api-redesign.md)        | Calendar API 重新设计              | Implemented                |
+| [0010](./.spec/rfc/completed/0010-week-view-layout-fix.md)                   | Week View 布局修复                 | Implemented                |
+| [0013](./.spec/rfc/completed/0013-fix-today-handling.md)                     | 今天高亮修复                       | Implemented                |
+| [0011](./.spec/rfc/completed/0011-event-data-model-integration.md)           | Event 数据模型与 DSL 集成          | Implemented                |
+| [0017](./.spec/rfc/completed/0017-calendar-follow-ons.md)                    | Calendar 后续 Umbrella             | Implemented                |
+| [0012](./.spec/rfc/completed/0012-calendar-plugin-mechanism.md)              | Calendar 插件机制                  | Implemented                |
+| [0014](./.spec/rfc/completed/0014-event-runtime-timezone-field-semantics.md) | EventRuntime 时间字段时区          | Implemented                |
+| [0015](./.spec/rfc/completed/0015-react-demo-e2e.md)                         | React Demo 浏览器 E2E              | Implemented                |
+| [0016](./.spec/rfc/completed/0016-week-view-column-alignment.md)             | 周视图表头与时段列对齐             | Implemented                |
+| [0055](./.spec/rfc/completed/0055-calendar-i18n.md)                          | Calendar i18n（locale / messages） | Implemented                |
+| [0003](../site/.spec/rfc/0003-multi-tenant-service.md)                       | Multi-Tenant Service               | Future（规格在 `../site`） |
 
 ### 包文档
 
 - [@calenderjs/calendar](./packages/calendar/) — 日历 Web Component
 - [@calenderjs/react](./packages/react/README.md) — React 日历封装
+- [@calenderjs/vue](./packages/vue/README.md) — Vue 3 日历封装
 - [@calenderjs/react-event-editor](./packages/react-event-editor/README.md) — React Event DSL 编辑器
 - [@calenderjs/monaco-event-dsl](./packages/monaco-event-dsl/README.md) — Monaco DSL 语言插件
 - [@calenderjs/event-dsl](./packages/event-dsl/README.md) — Event DSL

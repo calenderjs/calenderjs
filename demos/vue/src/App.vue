@@ -34,13 +34,27 @@ const calendarRef = ref<InstanceType<typeof Calendar> | null>(null);
 const events = ref<CalendarEvent[]>(INITIAL_EVENTS);
 const actionLog = ref("");
 const detailDescription = ref<EventDetailDescription | null>(null);
+const calendarLocale = ref<string | undefined>(undefined);
+const selectedEvent = ref<CalendarEvent | null>(null);
 
 const detailRegistry = new EventDetailPluginRegistry();
 detailRegistry.register(appointmentPlugin);
 detailRegistry.register(defaultPlugin);
 
 function onEventClick(e: CustomEvent<{ event: CalendarEvent }>) {
-  detailDescription.value = detailRegistry.describe(e.detail.event);
+  selectedEvent.value = e.detail.event;
+  detailDescription.value = detailRegistry.describe(e.detail.event, {
+    locale: calendarLocale.value,
+  });
+}
+
+function toggleLocale() {
+  calendarLocale.value = calendarLocale.value === "en" ? undefined : "en";
+  if (selectedEvent.value) {
+    detailDescription.value = detailRegistry.describe(selectedEvent.value, {
+      locale: calendarLocale.value,
+    });
+  }
 }
 
 const editState = reactive({
@@ -95,6 +109,13 @@ function handleSave() {
   <header class="demo-header">
     <h1>CalenderJS Vue Demo</h1>
     <p>基于 @calenderjs/vue 封装，不依赖原生 WSX/React 实现细节</p>
+    <button
+      type="button"
+      data-testid="btn-toggle-locale"
+      @click="toggleLocale"
+    >
+      {{ calendarLocale === "en" ? "🌐 English" : "🌐 中文" }}
+    </button>
   </header>
   <div
     id="action-log"
@@ -108,6 +129,7 @@ function handleSave() {
       :view="'month'"
       :date="today"
       :events="events"
+      :locale="calendarLocale"
       @event-click="onEventClick"
       @event-edit-request="onEventEditRequest"
       @event-update="onEventUpdate"

@@ -17,12 +17,27 @@ import "./Calendar.wsx";
 // 导出类型（从单独的 types 文件）
 export type { CalendarProps } from "./types";
 
+// 导出国际化工具与类型
+export {
+  ZH_MESSAGES,
+  EN_MESSAGES,
+  resolveCalendarMessages,
+  getWeekdayNames,
+  formatMonthTitle,
+  formatWeekRange,
+  formatDayTitle,
+  formatEventDateTime,
+  formatCountMessage,
+} from "./i18n";
+export type { CalendarMessages, CountMessage } from "./i18n";
+
 // 导出事件详情插件机制（RFC-0012）
 export { EventDetailPluginRegistry } from "./plugins/EventDetailPluginRegistry";
 export { defaultPlugin, appointmentPlugin } from "./plugins/built-in";
 export type {
   EventDetailField,
   EventDetailDescription,
+  EventDetailDescribeOptions,
   EventDetailPlugin,
 } from "./plugins/types";
 

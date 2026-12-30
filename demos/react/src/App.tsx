@@ -83,6 +83,9 @@ export default function App() {
   const [calendarMode, setCalendarMode] = useState<"editable" | "readonly">(
     "editable",
   );
+  const [calendarLocale, setCalendarLocale] = useState<string | undefined>(
+    undefined,
+  );
   const [currentView, setCurrentView] = useState<"month" | "week" | "day">(
     "month",
   );
@@ -232,7 +235,9 @@ export default function App() {
   const handleEventClick = (e: CustomEvent<{ event: Event }>) => {
     // 打印 id，避免 Proxy 在控制台显示为 Proxy(Object) 导致验收无法断言。
     console.log("Event clicked:", e.detail.event.id);
-    setDetailDescription(detailRegistry.describe(e.detail.event));
+    setDetailDescription(
+      detailRegistry.describe(e.detail.event, { locale: calendarLocale }),
+    );
   };
 
   // 双击或聚焦后按 Enter/Space 打开事件编辑弹窗。
@@ -403,15 +408,27 @@ export default function App() {
             <p>DSL → Data Model → Event 验证 → Calendar 显示</p>
           </div>
         </div>
-        <button
-          className="demo-theme-btn"
-          onClick={() => {
-            hasManualThemeOverride.current = true;
-            setIsDarkMode(!isDarkMode);
-          }}
-        >
-          {isDarkMode ? "☀️ 浅色模式" : "🌙 暗色模式"}
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            className="demo-theme-btn"
+            data-testid="btn-toggle-locale"
+            onClick={() =>
+              setCalendarLocale((prev) => (prev === "en" ? undefined : "en"))
+            }
+          >
+            {calendarLocale === "en" ? "🌐 English" : "🌐 中文"}
+          </button>
+          <button
+            className="demo-theme-btn"
+            onClick={() => {
+              hasManualThemeOverride.current = true;
+              setIsDarkMode(!isDarkMode);
+            }}
+          >
+            {isDarkMode ? "☀️ 浅色模式" : "🌙 暗色模式"}
+          </button>
+        </div>
       </header>
 
       {/* 主工作区 - 可拖拽分割面板 */}
@@ -570,6 +587,7 @@ export default function App() {
                   events={renderedEvents as any}
                   eventTypeDefinitions={compiledDataModel ? dslText : ""}
                   mode={calendarMode}
+                  locale={calendarLocale}
                   onDateChange={handleDateChange}
                   onViewChange={handleViewChange}
                   onEventClick={handleEventClick}

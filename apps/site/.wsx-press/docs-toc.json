@@ -19,6 +19,12 @@
         },
         {
           "level": 2,
+          "text": "国际化（locale / messages）",
+          "id": "国际化locale-messages",
+          "children": []
+        },
+        {
+          "level": 2,
           "text": "使用 Event DSL",
           "id": "使用-event-dsl",
           "children": []

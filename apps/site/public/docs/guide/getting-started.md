@@ -40,6 +40,30 @@ import { Calendar } from "@calenderjs/react";
 <Calendar view="month" date={new Date()} events={[]} />;
 ```
 
+## 国际化（locale / messages）
+
+未设置 `locale` 时保持中文默认输出；传入 BCP 47 `locale`（如 `"en"`）即可切换为英文默认值并使用 `Intl.DateTimeFormat` 格式化标题与星期名，同时支持通过 `messages` 覆盖任意 UI 文案：
+
+```html
+<wsx-calendar view="week" locale="en"></wsx-calendar>
+```
+
+```tsx
+import { Calendar } from "@calenderjs/react";
+
+<Calendar view="week" date={new Date()} events={[]} locale="en" />;
+```
+
+```vue
+<script setup lang="ts">
+import { Calendar } from "@calenderjs/vue";
+</script>
+
+<template>
+  <Calendar view="week" :date="new Date()" :events="[]" locale="en" />
+</template>
+```
+
 ## 使用 Event DSL
 
 定义事件类型并编译为 Data Model：

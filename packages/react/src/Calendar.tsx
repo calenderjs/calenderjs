@@ -23,6 +23,7 @@ import React, {
 } from "react";
 import type { Event } from "@calenderjs/event-model";
 import type { User } from "@calenderjs/core";
+import type { CalendarMessages } from "@calenderjs/calendar";
 
 // 延迟加载 Web Component，只在客户端注册
 // 避免在服务器端执行（HTMLElement 不存在）
@@ -43,11 +44,13 @@ declare global {
           view?: "month" | "week" | "day";
           date?: string;
           mode?: "readonly" | "editable";
+          locale?: string;
         },
         HTMLElement
       > & {
         events?: Event[];
         user?: User;
+        messages?: Partial<CalendarMessages>;
       };
     }
   }
@@ -87,6 +90,16 @@ export interface CalendarProps {
    * readonly 时短路所有拖拽/resize/keyboard 更新请求
    */
   mode?: "readonly" | "editable";
+
+  /**
+   * BCP 47 语言标签（如 "en"、"zh-CN"）；未设置时保持现有中文默认输出
+   */
+  locale?: string;
+
+  /**
+   * 可覆盖的 UI 文案
+   */
+  messages?: Partial<CalendarMessages>;
 
   /**
    * 日期变化时的回调
@@ -222,6 +235,8 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
       user,
       eventTypeDefinitions,
       mode,
+      locale,
+      messages,
       onDateChange,
       onViewChange,
       onEventClick,
@@ -250,6 +265,8 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
       | null
     >(null);
     const [isClient, setIsClient] = useState(false);
+    const hasSetLocaleRef = useRef(false);
+    const hasSetMessagesRef = useRef(false);
 
     // 只在客户端注册 Web Component
     useEffect(() => {
@@ -350,7 +367,33 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
       if (mode !== undefined) {
         element.mode = mode;
       }
-    }, [isClient, view, date, events, user, eventTypeDefinitions, mode]);
+
+      if (locale !== undefined) {
+        element.locale = locale;
+        hasSetLocaleRef.current = true;
+      } else if (hasSetLocaleRef.current) {
+        element.locale = undefined;
+        hasSetLocaleRef.current = false;
+      }
+
+      if (messages !== undefined) {
+        element.messages = messages;
+        hasSetMessagesRef.current = true;
+      } else if (hasSetMessagesRef.current) {
+        element.messages = undefined;
+        hasSetMessagesRef.current = false;
+      }
+    }, [
+      isClient,
+      view,
+      date,
+      events,
+      user,
+      eventTypeDefinitions,
+      mode,
+      locale,
+      messages,
+    ]);
 
     // 绑定事件监听器。同 props：客户端 wsx-calendar 出现后再挂载，避免冷启动漏绑。
     useEffect(() => {
@@ -467,6 +510,11 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
 
     // 服务器端渲染时返回占位符
     if (!isClient) {
+      const loadingText =
+        messages?.loading ??
+        (!locale || /^zh($|[-_])/i.test(locale.trim())
+          ? "加载中..."
+          : "Loading...");
       return (
         <div
           className={className}
@@ -479,7 +527,7 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
           }}
           {...rest}
         >
-          <div>加载中...</div>
+          <div>{loadingText}</div>
         </div>
       );
     }

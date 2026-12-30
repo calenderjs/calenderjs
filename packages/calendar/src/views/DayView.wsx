@@ -16,10 +16,18 @@ import {
 import { upgradeProperties } from "../utils/upgrade-property";
 import { startPointerDrag } from "../utils/pointer-drag";
 import { DEFAULT_HOUR_CELL_HEIGHT_PX, snapMinutesFromPixelOffset } from "../utils/time-grid";
+import {
+    formatCountMessage,
+    formatDayTitle,
+    normalizeLocale,
+    parseMessagesInput,
+    resolveCalendarMessages,
+    type CalendarMessages,
+} from "../i18n";
 import styles from "./DayView.css?inline";
 
 /** 需要在 customElements 升级时补写的公开属性 */
-const UPGRADABLE_PROPS = ["viewDate", "events", "user"] as const;
+const UPGRADABLE_PROPS = ["viewDate", "events", "user", "locale", "messages"] as const;
 
 /**
  * 日视图组件
@@ -28,7 +36,7 @@ const UPGRADABLE_PROPS = ["viewDate", "events", "user"] as const;
 export default class DayView extends WebComponent {
     // ========== 观察的属性 ==========
     static get observedAttributes() {
-        return ["view-date", "events", "user"];
+        return ["view-date", "events", "user", "locale", "messages"];
     }
 
     // ========== 内部状态 ==========
@@ -42,6 +50,8 @@ export default class DayView extends WebComponent {
         email: "john.doe@example.com",
         role: "user",
     };
+    @state private _locale: string | null = null;
+    @state private _messages: Partial<CalendarMessages> | null = null;
     private _scrollTop: number = 0;
     private _viewportHeight: number = 0;
     @state private _virtualScrollBucket: number = 0;
@@ -96,6 +106,27 @@ export default class DayView extends WebComponent {
                 console.error("Invalid user JSON:", value);
             }
         }
+    }
+
+    get locale(): string | undefined {
+        return this._locale ?? undefined;
+    }
+    set locale(value: string | undefined | null) {
+        this._locale = normalizeLocale(value) ?? null;
+    }
+
+    get messages(): Partial<CalendarMessages> | undefined {
+        return this._messages ?? undefined;
+    }
+    set messages(value: Partial<CalendarMessages> | string | undefined | null) {
+        this._messages = parseMessagesInput(value) ?? null;
+    }
+
+    private get resolvedMessages(): CalendarMessages {
+        return resolveCalendarMessages(
+            this._locale ?? undefined,
+            this._messages ?? undefined,
+        );
     }
 
     // ========== 私有属性 ==========
@@ -216,6 +247,12 @@ export default class DayView extends WebComponent {
                     this.user = newValue;
                 }
                 break;
+            case "locale":
+                this.locale = newValue;
+                break;
+            case "messages":
+                this.messages = newValue;
+                break;
         }
     }
 
@@ -234,6 +271,16 @@ export default class DayView extends WebComponent {
         const userAttr = this.getAttribute("user");
         if (userAttr) {
             this.user = userAttr;
+        }
+
+        const localeAttr = this.getAttribute("locale");
+        if (localeAttr !== null) {
+            this.locale = localeAttr;
+        }
+
+        const messagesAttr = this.getAttribute("messages");
+        if (messagesAttr !== null) {
+            this.messages = messagesAttr;
         }
     }
 
@@ -486,6 +533,7 @@ export default class DayView extends WebComponent {
 
     // ========== 渲染 ==========
     render() {
+        const messages = this.resolvedMessages;
         return (
             <div class="day-view" key="day-view">
                 <div class="day-view-header" key="day-view-header">
@@ -495,15 +543,19 @@ export default class DayView extends WebComponent {
                         }`}
                         key="day-view-date"
                     >
-                        {this.viewDate.getFullYear()}年
-                        {this.viewDate.getMonth() + 1}月
-                        {this.viewDate.getDate()}日
+                        {formatDayTitle(
+                            this.viewDate,
+                            this._locale ?? undefined,
+                        )}
                     </div>
                     <div
                         class="day-view-events-count"
                         key="day-view-events-count"
                     >
-                        {this.dayEvents.length} 个事件
+                        {formatCountMessage(
+                            messages.eventCount,
+                            this.dayEvents.length,
+                        )}
                     </div>
                 </div>
                 <div
@@ -591,7 +643,7 @@ export default class DayView extends WebComponent {
                                     <div
                                         class="day-view-resize-handle"
                                         key={`${event.id}-resize`}
-                                        title="拖拽修改时长"
+                                        title={messages.resizeEvent}
                                     ></div>
                                 </div>
                             );
