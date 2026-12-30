@@ -23,7 +23,7 @@ import React, {
 } from "react";
 import type { Event } from "@calenderjs/event-model";
 import type { User } from "@calenderjs/core";
-import type { CalendarMessages } from "@calenderjs/calendar";
+import type { CalendarI18n, CalendarMessages } from "@calenderjs/calendar";
 
 // 延迟加载 Web Component，只在客户端注册
 // 避免在服务器端执行（HTMLElement 不存在）
@@ -51,6 +51,7 @@ declare global {
         events?: Event[];
         user?: User;
         messages?: Partial<CalendarMessages>;
+        i18n?: CalendarI18n;
       };
     }
   }
@@ -100,6 +101,11 @@ export interface CalendarProps {
    * 可覆盖的 UI 文案
    */
   messages?: Partial<CalendarMessages>;
+
+  /**
+   * 可完全替换的国际化适配器（t、formatters、weekdays、locale、messages）
+   */
+  i18n?: CalendarI18n;
 
   /**
    * 日期变化时的回调
@@ -237,6 +243,7 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
       mode,
       locale,
       messages,
+      i18n,
       onDateChange,
       onViewChange,
       onEventClick,
@@ -267,6 +274,7 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
     const [isClient, setIsClient] = useState(false);
     const hasSetLocaleRef = useRef(false);
     const hasSetMessagesRef = useRef(false);
+    const hasSetI18nRef = useRef(false);
 
     // 只在客户端注册 Web Component
     useEffect(() => {
@@ -383,6 +391,14 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
         element.messages = undefined;
         hasSetMessagesRef.current = false;
       }
+
+      if (i18n !== undefined) {
+        element.i18n = i18n;
+        hasSetI18nRef.current = true;
+      } else if (hasSetI18nRef.current) {
+        element.i18n = undefined;
+        hasSetI18nRef.current = false;
+      }
     }, [
       isClient,
       view,
@@ -393,6 +409,7 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
       mode,
       locale,
       messages,
+      i18n,
     ]);
 
     // 绑定事件监听器。同 props：客户端 wsx-calendar 出现后再挂载，避免冷启动漏绑。
@@ -510,9 +527,13 @@ export const Calendar = forwardRef<CalendarRef, CalendarProps>(
 
     // 服务器端渲染时返回占位符
     if (!isClient) {
+      const effectiveLocale =
+        locale?.trim() || i18n?.locale?.trim() || undefined;
       const loadingText =
         messages?.loading ??
-        (!locale || /^zh($|[-_])/i.test(locale.trim())
+        i18n?.messages?.loading ??
+        i18n?.t?.("loading") ??
+        (!effectiveLocale || /^zh($|[-_])/i.test(effectiveLocale)
           ? "加载中..."
           : "Loading...");
       return (

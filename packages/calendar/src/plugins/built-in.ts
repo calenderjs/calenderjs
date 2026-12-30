@@ -4,7 +4,7 @@ import type {
   EventDetailDescription,
   EventDetailDescribeOptions,
 } from "./types";
-import { formatEventDateTime, resolveCalendarMessages } from "../i18n";
+import { resolveCalendarI18n } from "../i18n";
 
 /** 兜底插件：没有具体类型插件匹配时，展示通用字段 */
 export const defaultPlugin: EventDetailPlugin = {
@@ -15,26 +15,23 @@ export const defaultPlugin: EventDetailPlugin = {
     event: Event,
     options?: EventDetailDescribeOptions,
   ): EventDetailDescription {
-    const messages = resolveCalendarMessages(
-      options?.locale,
-      options?.messages,
-    );
+    const i18n = resolveCalendarI18n(options);
     return {
       title: event.title,
       fields: [
         {
           key: "startTime",
-          label: messages.detailStartTime,
-          value: formatEventDateTime(event.startTime, options?.locale),
+          label: i18n.t("detailStartTime"),
+          value: i18n.formatEventDateTime(event.startTime),
         },
         {
           key: "endTime",
-          label: messages.detailEndTime,
-          value: formatEventDateTime(event.endTime, options?.locale),
+          label: i18n.t("detailEndTime"),
+          value: i18n.formatEventDateTime(event.endTime),
         },
         {
           key: "data",
-          label: messages.detailData,
+          label: i18n.t("detailData"),
           value: JSON.stringify(event.data ?? {}),
         },
       ],
@@ -52,10 +49,7 @@ export const appointmentPlugin: EventDetailPlugin = {
     event: Event,
     options?: EventDetailDescribeOptions,
   ): EventDetailDescription {
-    const messages = resolveCalendarMessages(
-      options?.locale,
-      options?.messages,
-    );
+    const i18n = resolveCalendarI18n(options);
     const data = (event.data ?? {}) as {
       attendees?: string[];
       location?: string;
@@ -65,25 +59,25 @@ export const appointmentPlugin: EventDetailPlugin = {
       fields: [
         {
           key: "startTime",
-          label: messages.detailStartTime,
-          value: formatEventDateTime(event.startTime, options?.locale),
+          label: i18n.t("detailStartTime"),
+          value: i18n.formatEventDateTime(event.startTime),
         },
         {
           key: "endTime",
-          label: messages.detailEndTime,
-          value: formatEventDateTime(event.endTime, options?.locale),
+          label: i18n.t("detailEndTime"),
+          value: i18n.formatEventDateTime(event.endTime),
         },
         {
           key: "attendees",
-          label: messages.detailAttendees,
+          label: i18n.t("detailAttendees"),
           value:
-            (data.attendees ?? []).join(messages.detailListSeparator) ||
-            messages.detailEmptyAttendees,
+            (data.attendees ?? []).join(i18n.t("detailListSeparator")) ||
+            i18n.t("detailEmptyAttendees"),
         },
         {
           key: "location",
-          label: messages.detailLocation,
-          value: data.location ?? messages.detailEmptyLocation,
+          label: i18n.t("detailLocation"),
+          value: data.location ?? i18n.t("detailEmptyLocation"),
         },
       ],
     };

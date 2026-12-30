@@ -17,17 +17,18 @@ import { upgradeProperties } from "../utils/upgrade-property";
 import { startPointerDrag } from "../utils/pointer-drag";
 import { DEFAULT_HOUR_CELL_HEIGHT_PX, snapMinutesFromPixelOffset } from "../utils/time-grid";
 import {
-    formatCountMessage,
-    formatDayTitle,
     normalizeLocale,
+    parseI18nInput,
     parseMessagesInput,
-    resolveCalendarMessages,
+    resolveCalendarI18n,
+    type CalendarI18n,
     type CalendarMessages,
+    type ResolvedCalendarI18n,
 } from "../i18n";
 import styles from "./DayView.css?inline";
 
 /** 需要在 customElements 升级时补写的公开属性 */
-const UPGRADABLE_PROPS = ["viewDate", "events", "user", "locale", "messages"] as const;
+const UPGRADABLE_PROPS = ["viewDate", "events", "user", "locale", "messages", "i18n"] as const;
 
 /**
  * 日视图组件
@@ -52,6 +53,7 @@ export default class DayView extends WebComponent {
     };
     @state private _locale: string | null = null;
     @state private _messages: Partial<CalendarMessages> | null = null;
+    @state private _i18n: CalendarI18n | null = null;
     private _scrollTop: number = 0;
     private _viewportHeight: number = 0;
     @state private _virtualScrollBucket: number = 0;
@@ -122,11 +124,19 @@ export default class DayView extends WebComponent {
         this._messages = parseMessagesInput(value) ?? null;
     }
 
-    private get resolvedMessages(): CalendarMessages {
-        return resolveCalendarMessages(
-            this._locale ?? undefined,
-            this._messages ?? undefined,
-        );
+    get i18n(): CalendarI18n | undefined {
+        return this._i18n ?? undefined;
+    }
+    set i18n(value: CalendarI18n | undefined | null) {
+        this._i18n = parseI18nInput(value) ?? null;
+    }
+
+    private get resolvedI18n(): ResolvedCalendarI18n {
+        return resolveCalendarI18n({
+            locale: this._locale ?? undefined,
+            messages: this._messages ?? undefined,
+            i18n: this._i18n ?? undefined,
+        });
     }
 
     // ========== 私有属性 ==========
@@ -533,7 +543,7 @@ export default class DayView extends WebComponent {
 
     // ========== 渲染 ==========
     render() {
-        const messages = this.resolvedMessages;
+        const i18n = this.resolvedI18n;
         return (
             <div class="day-view" key="day-view">
                 <div class="day-view-header" key="day-view-header">
@@ -543,19 +553,13 @@ export default class DayView extends WebComponent {
                         }`}
                         key="day-view-date"
                     >
-                        {formatDayTitle(
-                            this.viewDate,
-                            this._locale ?? undefined,
-                        )}
+                        {i18n.formatDayTitle(this.viewDate)}
                     </div>
                     <div
                         class="day-view-events-count"
                         key="day-view-events-count"
                     >
-                        {formatCountMessage(
-                            messages.eventCount,
-                            this.dayEvents.length,
-                        )}
+                        {i18n.t("eventCount", this.dayEvents.length)}
                     </div>
                 </div>
                 <div
@@ -643,7 +647,7 @@ export default class DayView extends WebComponent {
                                     <div
                                         class="day-view-resize-handle"
                                         key={`${event.id}-resize`}
-                                        title={messages.resizeEvent}
+                                        title={i18n.t("resizeEvent")}
                                     ></div>
                                 </div>
                             );

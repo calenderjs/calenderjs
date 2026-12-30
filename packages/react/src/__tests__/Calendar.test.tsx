@@ -299,4 +299,30 @@ describe("RFC-0055 locale 与 messages 透传及 SSR 占位符", () => {
       ),
     ).toContain("Please wait...");
   });
+
+  it("i18n adapter prop 透传、重置并驱动 SSR 占位符", () => {
+    const adapter = {
+      locale: "fr",
+      t: (key: string) => (key === "loading" ? "Chargement..." : undefined),
+    };
+    const ref = mount({ i18n: adapter });
+    const element = ref.current?.getElement() as HTMLElement & {
+      i18n?: unknown;
+    };
+    expect(element.i18n).toBe(adapter);
+
+    act(() => {
+      root!.render(createElement(Calendar, { ref } as any));
+    });
+    expect(element.i18n).toBeUndefined();
+
+    expect(
+      renderToStaticMarkup(createElement(Calendar, { i18n: adapter })),
+    ).toContain("Chargement...");
+    const enViaAdapter = renderToStaticMarkup(
+      createElement(Calendar, { i18n: { locale: "en" } }),
+    );
+    expect(enViaAdapter).toContain("Loading...");
+    expect(enViaAdapter).not.toMatch(/[\u4e00-\u9fff]/);
+  });
 });

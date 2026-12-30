@@ -23,6 +23,36 @@ export interface CalendarMessages {
   detailListSeparator: string;
 }
 
+export interface CalendarFormatters {
+  getWeekdayNames(locale?: string): string[];
+  formatMonthTitle(date: Date, locale?: string): string;
+  formatWeekRange(weekStart: Date, weekEnd: Date, locale?: string): string;
+  formatDayTitle(date: Date, locale?: string): string;
+  formatEventDateTime(date: Date | string, locale?: string): string;
+}
+
+export interface CalendarI18n {
+  locale?: string;
+  messages?: Partial<CalendarMessages>;
+  weekdays?: readonly [string, string, string, string, string, string, string];
+  formatters?: Partial<CalendarFormatters>;
+  t?: (
+    key: keyof CalendarMessages,
+    params?: { count?: number },
+  ) => string | undefined;
+}
+
+export interface ResolvedCalendarI18n {
+  locale: string | undefined;
+  messages: CalendarMessages;
+  t: (key: keyof CalendarMessages, count?: number) => string;
+  getWeekdayNames: () => string[];
+  formatMonthTitle: (date: Date) => string;
+  formatWeekRange: (weekStart: Date, weekEnd: Date) => string;
+  formatDayTitle: (date: Date) => string;
+  formatEventDateTime: (date: Date | string) => string;
+}
+
 export const ZH_MESSAGES: CalendarMessages = {
   previous: "上一页",
   next: "下一页",
@@ -122,6 +152,97 @@ export function parseMessagesInput(
     return value;
   }
   return undefined;
+}
+
+export function parseI18nInput(
+  value: CalendarI18n | null | undefined,
+): CalendarI18n | undefined {
+  if (value == null) return undefined;
+  if (typeof value === "object" && !Array.isArray(value)) {
+    return value;
+  }
+  return undefined;
+}
+
+export function resolveCalendarI18n(options?: {
+  locale?: string;
+  messages?: Partial<CalendarMessages>;
+  i18n?: CalendarI18n;
+}): ResolvedCalendarI18n {
+  const adapter = options?.i18n;
+  const effectiveLocale =
+    normalizeLocale(options?.locale) ?? normalizeLocale(adapter?.locale);
+  const baseMessages = resolveCalendarMessages(effectiveLocale);
+  const directMessages = options?.messages;
+  const adapterMessages = adapter?.messages;
+  const mergedMessages = resolveCalendarMessages(effectiveLocale, {
+    ...adapterMessages,
+    ...directMessages,
+  });
+
+  const t = (key: keyof CalendarMessages, count?: number): string => {
+    const direct = directMessages?.[key];
+    if (direct !== undefined) {
+      if (typeof direct === "function") return direct(count ?? 0);
+      return count !== undefined ? formatCountMessage(direct, count) : direct;
+    }
+    const fromAdapterMessages = adapterMessages?.[key];
+    if (fromAdapterMessages !== undefined) {
+      if (typeof fromAdapterMessages === "function") {
+        return fromAdapterMessages(count ?? 0);
+      }
+      return count !== undefined
+        ? formatCountMessage(fromAdapterMessages, count)
+        : fromAdapterMessages;
+    }
+    const translated = adapter?.t?.(
+      key,
+      count !== undefined ? { count } : undefined,
+    );
+    if (typeof translated === "string") {
+      return count !== undefined
+        ? formatCountMessage(translated, count)
+        : translated;
+    }
+    const fallback = baseMessages[key];
+    if (typeof fallback === "function") return fallback(count ?? 0);
+    return count !== undefined ? formatCountMessage(fallback, count) : fallback;
+  };
+
+  return {
+    locale: effectiveLocale,
+    messages: mergedMessages,
+    t,
+    getWeekdayNames: () => {
+      if (adapter?.formatters?.getWeekdayNames) {
+        return adapter.formatters.getWeekdayNames(effectiveLocale);
+      }
+      if (Array.isArray(adapter?.weekdays) && adapter.weekdays.length === 7) {
+        return [...adapter.weekdays];
+      }
+      return getWeekdayNames(effectiveLocale);
+    },
+    formatMonthTitle: (date: Date) =>
+      adapter?.formatters?.formatMonthTitle
+        ? adapter.formatters.formatMonthTitle(date, effectiveLocale)
+        : formatMonthTitle(date, effectiveLocale),
+    formatWeekRange: (weekStart: Date, weekEnd: Date) =>
+      adapter?.formatters?.formatWeekRange
+        ? adapter.formatters.formatWeekRange(
+            weekStart,
+            weekEnd,
+            effectiveLocale,
+          )
+        : formatWeekRange(weekStart, weekEnd, effectiveLocale),
+    formatDayTitle: (date: Date) =>
+      adapter?.formatters?.formatDayTitle
+        ? adapter.formatters.formatDayTitle(date, effectiveLocale)
+        : formatDayTitle(date, effectiveLocale),
+    formatEventDateTime: (date: Date | string) =>
+      adapter?.formatters?.formatEventDateTime
+        ? adapter.formatters.formatEventDateTime(date, effectiveLocale)
+        : formatEventDateTime(date, effectiveLocale),
+  };
 }
 
 export function formatCountMessage(

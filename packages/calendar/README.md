@@ -37,15 +37,16 @@ el.events = [
 
 ## 属性
 
-| 属性       | 类型                                  | 说明                                             |
-| ---------- | ------------------------------------- | ------------------------------------------------ |
-| `view`     | `'month' \| 'week' \| 'day'`          | 当前视图                                         |
-| `date`     | `string \| Date`                      | 当前日期（ISO 格式或 `Date`）                    |
-| `events`   | `Event[]`                             | 事件列表                                         |
-| `user`     | `User`                                | 当前用户                                         |
-| `mode`     | `'readonly' \| 'editable'`            | 编辑模式（默认 `'editable'`）                    |
-| `locale`   | `string`                              | BCP 47 语言标签（未设置时保留中文默认输出）      |
-| `messages` | `Partial<CalendarMessages> \| string` | 可覆盖 UI 文案（attribute 模式支持 JSON 字符串） |
+| 属性       | 类型                                  | 说明                                                      |
+| ---------- | ------------------------------------- | --------------------------------------------------------- |
+| `view`     | `'month' \| 'week' \| 'day'`          | 当前视图                                                  |
+| `date`     | `string \| Date`                      | 当前日期（ISO 格式或 `Date`）                             |
+| `events`   | `Event[]`                             | 事件列表                                                  |
+| `user`     | `User`                                | 当前用户                                                  |
+| `mode`     | `'readonly' \| 'editable'`            | 编辑模式（默认 `'editable'`）                             |
+| `locale`   | `string`                              | BCP 47 语言标签（未设置时保留中文默认输出）               |
+| `messages` | `Partial<CalendarMessages> \| string` | 可覆盖 UI 文案（attribute 模式支持 JSON 字符串）          |
+| `i18n`     | `CalendarI18n`                        | 可完全替换的国际化适配器（`t`、`formatters`、`weekdays`） |
 
 支持 property 和 attribute 两种设置方式（RFC-0008）。
 
@@ -75,6 +76,23 @@ const registry = new EventDetailPluginRegistry({ locale: "en" });
 registry.register(appointmentPlugin);
 registry.register(defaultPlugin);
 const description = registry.describe(event);
+```
+
+如需完全替换内置 i18n（接入 `i18next`、`dayjs` 等），传入 `i18n` property（支持 `t`、`weekdays`、`formatters`）：
+
+```typescript
+el.i18n = {
+  locale: "en",
+  weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  t: (key, params) => i18next.t(`calendar.${key}`, params),
+  formatters: {
+    formatMonthTitle: (date) => dayjs(date).format("MMM YYYY"),
+    formatWeekRange: (s, e) =>
+      `${dayjs(s).format("MMM D")} - ${dayjs(e).format("MMM D")}`,
+    formatDayTitle: (date) => dayjs(date).format("YYYY-MM-DD"),
+    formatEventDateTime: (date) => dayjs(date).format("YYYY-MM-DD HH:mm"),
+  },
+};
 ```
 
 ## React

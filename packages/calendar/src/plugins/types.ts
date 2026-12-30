@@ -1,5 +1,5 @@
 import type { Event } from "@calenderjs/event-model";
-import type { CalendarMessages } from "../i18n";
+import type { CalendarI18n, CalendarMessages } from "../i18n";
 
 /** describe() 的可选本地化参数 */
 export interface EventDetailDescribeOptions {
@@ -7,6 +7,8 @@ export interface EventDetailDescribeOptions {
   locale?: string;
   /** 可覆盖的详情标签与兜底文案 */
   messages?: Partial<CalendarMessages>;
+  /** 可完全替换的国际化适配器（t、formatters、weekdays、locale、messages） */
+  i18n?: CalendarI18n;
 }
 
 /** 一个详情字段的结构化描述，host 拿这个去渲染，自己决定用什么 UI 组件 */

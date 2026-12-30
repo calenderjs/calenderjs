@@ -37,6 +37,30 @@ export class EventDetailPluginRegistry {
     if (!plugin) {
       return { title: event.title, fields: [] };
     }
+    const defaultI18n = this.defaultOptions?.i18n;
+    const callI18n = options?.i18n;
+    const mergedI18n =
+      defaultI18n || callI18n
+        ? {
+            ...defaultI18n,
+            ...callI18n,
+            locale: callI18n?.locale ?? defaultI18n?.locale,
+            messages:
+              defaultI18n?.messages || callI18n?.messages
+                ? {
+                    ...defaultI18n?.messages,
+                    ...callI18n?.messages,
+                  }
+                : undefined,
+            formatters:
+              defaultI18n?.formatters || callI18n?.formatters
+                ? {
+                    ...defaultI18n?.formatters,
+                    ...callI18n?.formatters,
+                  }
+                : undefined,
+          }
+        : undefined;
     const mergedOptions: EventDetailDescribeOptions | undefined =
       this.defaultOptions || options
         ? {
@@ -48,6 +72,7 @@ export class EventDetailPluginRegistry {
                     ...options?.messages,
                   }
                 : undefined,
+            i18n: mergedI18n,
           }
         : undefined;
     return plugin.describe(event, mergedOptions);

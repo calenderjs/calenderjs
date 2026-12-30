@@ -111,3 +111,5 @@
 - **构建与静态检查**：
   - `scripts/verify-package-bundles.mjs` 中 `packages/calendar` 的 `maxBytes` 由 `140_000` 调整至 `160_000`（产物 `index.mjs` 为 146,774 bytes，仅增加约 11.8 KB i18n 代码，未放宽任何外部依赖约束）。
   - `pnpm build`（含 `verify:bundles`）、`pnpm lint`、`pnpm typecheck`、`pnpm format:check`、`pnpm validate:docs` 均通过。
+- **可完全替换的 `i18n` 适配器扩展**：
+  - 新增 `CalendarI18n`、`CalendarFormatters`、`ResolvedCalendarI18n`、`parseI18nInput` 与 `resolveCalendarI18n`，支持消费者通过 `i18n` property/prop 完整替换 `t()` 翻译器、`weekdays` 7 元组及全部日期/范围/时间 `formatters`（覆盖 `Calendar.wsx`、月/周/日视图、`EventDetailPluginRegistry`、内置插件、`@calenderjs/react` 及 SSR 占位符、`@calenderjs/vue`）。

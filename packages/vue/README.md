@@ -49,16 +49,17 @@ const events: Event[] = [];
 
 ### Calendar Props
 
-| 属性                   | 类型                         | 默认值       | 说明                                        |
-| ---------------------- | ---------------------------- | ------------ | ------------------------------------------- |
-| `view`                 | `'month' \| 'week' \| 'day'` | `'month'`    | 初始视图                                    |
-| `date`                 | `string \| Date`             | 当前日期     | 初始日期                                    |
-| `events`               | `Event[]`                    | `[]`         | 事件列表                                    |
-| `user`                 | `User`                       | `undefined`  | 当前用户                                    |
-| `eventTypeDefinitions` | `string \| unknown`          | `undefined`  | Event DSL 定义（文本或 AST）                |
-| `mode`                 | `'readonly' \| 'editable'`   | `'editable'` | 编辑模式                                    |
-| `locale`               | `string`                     | `undefined`  | BCP 47 语言标签（未设置时保留中文默认输出） |
-| `messages`             | `Partial<CalendarMessages>`  | `undefined`  | 可覆盖 UI 文案                              |
+| 属性                   | 类型                         | 默认值       | 说明                                                      |
+| ---------------------- | ---------------------------- | ------------ | --------------------------------------------------------- |
+| `view`                 | `'month' \| 'week' \| 'day'` | `'month'`    | 初始视图                                                  |
+| `date`                 | `string \| Date`             | 当前日期     | 初始日期                                                  |
+| `events`               | `Event[]`                    | `[]`         | 事件列表                                                  |
+| `user`                 | `User`                       | `undefined`  | 当前用户                                                  |
+| `eventTypeDefinitions` | `string \| unknown`          | `undefined`  | Event DSL 定义（文本或 AST）                              |
+| `mode`                 | `'readonly' \| 'editable'`   | `'editable'` | 编辑模式                                                  |
+| `locale`               | `string`                     | `undefined`  | BCP 47 语言标签（未设置时保留中文默认输出）               |
+| `messages`             | `Partial<CalendarMessages>`  | `undefined`  | 可覆盖 UI 文案                                            |
+| `i18n`                 | `CalendarI18n`               | `undefined`  | 可完全替换的国际化适配器（`t`、`formatters`、`weekdays`） |
 
 ### Events
 

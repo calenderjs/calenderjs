@@ -28,13 +28,13 @@ import {
 } from "./utils/state-date";
 import { upgradeProperties } from "./utils/upgrade-property";
 import {
-    formatDayTitle,
-    formatMonthTitle,
-    formatWeekRange,
     normalizeLocale,
+    parseI18nInput,
     parseMessagesInput,
-    resolveCalendarMessages,
+    resolveCalendarI18n,
+    type CalendarI18n,
     type CalendarMessages,
+    type ResolvedCalendarI18n,
 } from "./i18n";
 // 导入视图组件以确保它们被注册
 import "./views/DayView.wsx";
@@ -59,6 +59,7 @@ const UPGRADABLE_PROPS = [
     "mode",
     "locale",
     "messages",
+    "i18n",
     "eventDSL",
     "eventTypeDefinitions",
     "eventRuntime",
@@ -93,6 +94,7 @@ export default class Calendar extends WebComponent {
     @state private _mode: "readonly" | "editable" = "editable";
     @state private _locale: string | null = null;
     @state private _messages: Partial<CalendarMessages> | null = null;
+    @state private _i18n: CalendarI18n | null = null;
     private _isViewTransitioning: boolean = false;
     private _transitionTimer: any = null;
     private _eventRuntime: EventRuntime | null = null;
@@ -162,14 +164,24 @@ export default class Calendar extends WebComponent {
     }
     set messages(value: Partial<CalendarMessages> | string | undefined | null) {
         this._messages = parseMessagesInput(value) ?? null;
-        this.syncChildViewMessages();
+        this.syncChildViewI18n();
     }
 
-    private get resolvedMessages(): CalendarMessages {
-        return resolveCalendarMessages(
-            this._locale ?? undefined,
-            this._messages ?? undefined,
-        );
+    /** 可完全替换的国际化适配器（t、formatters、weekdays、locale、messages） */
+    get i18n(): CalendarI18n | undefined {
+        return this._i18n ?? undefined;
+    }
+    set i18n(value: CalendarI18n | undefined | null) {
+        this._i18n = parseI18nInput(value) ?? null;
+        this.syncChildViewI18n();
+    }
+
+    private get resolvedI18n(): ResolvedCalendarI18n {
+        return resolveCalendarI18n({
+            locale: this._locale ?? undefined,
+            messages: this._messages ?? undefined,
+            i18n: this._i18n ?? undefined,
+        });
     }
 
     /** 规范属性名；同时设置 eventDSL 时以此为准 */
@@ -263,22 +275,30 @@ export default class Calendar extends WebComponent {
 
     onRendered() {
         super.onRendered?.();
-        this.syncChildViewMessages();
+        this.syncChildViewI18n();
     }
 
     /**
-     * 通过 property 而非 HTML attribute 向子视图同步 messages，
-     * 避免 JSON.stringify 丢失函数型计数模板。
+     * 通过 property 而非 HTML attribute 向子视图同步 messages 与 i18n，
+     * 避免 JSON.stringify 丢失函数型模板、翻译器与自定义 formatter。
      */
-    private syncChildViewMessages() {
+    private syncChildViewI18n() {
         const viewEl = this.shadowRoot?.querySelector(
             "wsx-month-view, wsx-week-view, wsx-day-view"
         ) as
-            | (HTMLElement & { messages?: Partial<CalendarMessages> })
+            | (HTMLElement & {
+                  messages?: Partial<CalendarMessages>;
+                  i18n?: CalendarI18n;
+              })
             | null;
+        if (!viewEl) return;
         const nextMessages = this._messages ?? undefined;
-        if (viewEl && viewEl.messages !== nextMessages) {
+        if (viewEl.messages !== nextMessages) {
             viewEl.messages = nextMessages;
+        }
+        const nextI18n = this._i18n ?? undefined;
+        if (viewEl.i18n !== nextI18n) {
+            viewEl.i18n = nextI18n;
         }
     }
 
@@ -407,7 +427,7 @@ export default class Calendar extends WebComponent {
         const newEvent: CalendarEvent = {
             id: `event-${Date.now()}`,
             type: defaultType,
-            title: this.resolvedMessages.newEvent,
+            title: this.resolvedI18n.t("newEvent"),
             startTime,
             endTime,
         };
@@ -521,7 +541,7 @@ export default class Calendar extends WebComponent {
     }
 
     private renderToolbar() {
-        const messages = this.resolvedMessages;
+        const i18n = this.resolvedI18n;
         return (
             <div class="calendar-toolbar" key="calendar-toolbar">
                 <div class="calendar-toolbar-left" key="calendar-toolbar-left">
@@ -529,7 +549,7 @@ export default class Calendar extends WebComponent {
                         class="calendar-nav-button"
                         key="calendar-nav-prev"
                         onClick={() => this.handleNavigate(-1)}
-                        aria-label={messages.previous}
+                        aria-label={i18n.t("previous")}
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" key="calendar-nav-prev-svg">
                             <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" key="calendar-nav-prev-path" />
@@ -539,7 +559,7 @@ export default class Calendar extends WebComponent {
                         class="calendar-nav-button"
                         key="calendar-nav-next"
                         onClick={() => this.handleNavigate(1)}
-                        aria-label={messages.next}
+                        aria-label={i18n.t("next")}
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" key="calendar-nav-next-svg">
                             <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" key="calendar-nav-next-path" />
@@ -550,7 +570,7 @@ export default class Calendar extends WebComponent {
                         key="calendar-today-btn"
                         onClick={() => this.handleToday()}
                     >
-                        {messages.today}
+                        {i18n.t("today")}
                     </button>
                     <div class="calendar-toolbar-date" key="calendar-toolbar-date">
                         {this.formatViewDate()}
@@ -565,7 +585,7 @@ export default class Calendar extends WebComponent {
                             key="calendar-view-btn-month"
                             onClick={() => this.handleViewChange("month")}
                         >
-                            {messages.monthView}
+                            {i18n.t("monthView")}
                         </button>
                         <button
                             class={`calendar-view-button ${
@@ -574,7 +594,7 @@ export default class Calendar extends WebComponent {
                             key="calendar-view-btn-week"
                             onClick={() => this.handleViewChange("week")}
                         >
-                            {messages.weekView}
+                            {i18n.t("weekView")}
                         </button>
                         <button
                             class={`calendar-view-button ${
@@ -583,7 +603,7 @@ export default class Calendar extends WebComponent {
                             key="calendar-view-btn-day"
                             onClick={() => this.handleViewChange("day")}
                         >
-                            {messages.dayView}
+                            {i18n.t("dayView")}
                         </button>
                     </div>
                 </div>
@@ -635,7 +655,7 @@ export default class Calendar extends WebComponent {
                 events={JSON.stringify(this.displayEvents)}
                 selected-date={this.currentDate.toISOString()}
                 user={this.user ? JSON.stringify(this.user) : undefined}
-                locale={this._locale ?? ""}
+                locale={this.resolvedI18n.locale ?? ""}
             ></wsx-month-view>
         );
     }
@@ -649,7 +669,7 @@ export default class Calendar extends WebComponent {
                 events={JSON.stringify(this.displayEvents)}
                 selected-date={this.currentDate.toISOString()}
                 user={this.user ? JSON.stringify(this.user) : undefined}
-                locale={this._locale ?? ""}
+                locale={this.resolvedI18n.locale ?? ""}
             ></wsx-week-view>
         );
     }
@@ -662,7 +682,7 @@ export default class Calendar extends WebComponent {
                 view-date={this.currentDate.toISOString()}
                 events={JSON.stringify(this.displayEvents)}
                 user={this.user ? JSON.stringify(this.user) : undefined}
-                locale={this._locale ?? ""}
+                locale={this.resolvedI18n.locale ?? ""}
             ></wsx-day-view>
         );
     }
@@ -670,19 +690,16 @@ export default class Calendar extends WebComponent {
     // ========== 工具方法 ==========
     private formatViewDate() {
         const date = this.currentDate;
+        const i18n = this.resolvedI18n;
         switch (this.currentView) {
             case "month":
-                return formatMonthTitle(date, this._locale ?? undefined);
+                return i18n.formatMonthTitle(date);
             case "week": {
                 const weekDates = getWeekDates(date);
-                return formatWeekRange(
-                    weekDates[0],
-                    weekDates[6],
-                    this._locale ?? undefined,
-                );
+                return i18n.formatWeekRange(weekDates[0], weekDates[6]);
             }
             case "day":
-                return formatDayTitle(date, this._locale ?? undefined);
+                return i18n.formatDayTitle(date);
             default:
                 return "";
         }

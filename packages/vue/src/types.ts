@@ -1,6 +1,6 @@
 import type { Event } from "@calenderjs/event-model";
 import type { User } from "@calenderjs/core";
-import type { CalendarMessages } from "@calenderjs/calendar";
+import type { CalendarI18n, CalendarMessages } from "@calenderjs/calendar";
 
 export interface CalendarProps {
   view?: "month" | "week" | "day";
@@ -11,4 +11,5 @@ export interface CalendarProps {
   mode?: "readonly" | "editable";
   locale?: string;
   messages?: Partial<CalendarMessages>;
+  i18n?: CalendarI18n;
 }

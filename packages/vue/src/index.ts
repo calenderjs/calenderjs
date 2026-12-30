@@ -6,4 +6,8 @@
 
 export { default as Calendar } from "./Calendar.vue";
 export type { CalendarProps } from "./types";
-export type { CalendarMessages } from "@calenderjs/calendar";
+export type {
+  CalendarFormatters,
+  CalendarI18n,
+  CalendarMessages,
+} from "@calenderjs/calendar";

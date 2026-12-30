@@ -19,12 +19,13 @@ import {
 import { upgradeProperties } from "../utils/upgrade-property";
 import { startPointerDrag, findMatchAtPoint } from "../utils/pointer-drag";
 import {
-    formatCountMessage,
-    getWeekdayNames,
     normalizeLocale,
+    parseI18nInput,
     parseMessagesInput,
-    resolveCalendarMessages,
+    resolveCalendarI18n,
+    type CalendarI18n,
     type CalendarMessages,
+    type ResolvedCalendarI18n,
 } from "../i18n";
 import styles from "./MonthView.css?inline";
 
@@ -36,6 +37,7 @@ const UPGRADABLE_PROPS = [
     "user",
     "locale",
     "messages",
+    "i18n",
 ] as const;
 
 /**
@@ -63,6 +65,7 @@ export default class MonthView extends WebComponent {
     };
     @state private _locale: string | null = null;
     @state private _messages: Partial<CalendarMessages> | null = null;
+    @state private _i18n: CalendarI18n | null = null;
     // 保存"今天"的日期，确保在切换视图时不会改变
     private readonly _today: Date;
 
@@ -137,11 +140,19 @@ export default class MonthView extends WebComponent {
         this._messages = parseMessagesInput(value) ?? null;
     }
 
-    private get resolvedMessages(): CalendarMessages {
-        return resolveCalendarMessages(
-            this._locale ?? undefined,
-            this._messages ?? undefined,
-        );
+    get i18n(): CalendarI18n | undefined {
+        return this._i18n ?? undefined;
+    }
+    set i18n(value: CalendarI18n | undefined | null) {
+        this._i18n = parseI18nInput(value) ?? null;
+    }
+
+    private get resolvedI18n(): ResolvedCalendarI18n {
+        return resolveCalendarI18n({
+            locale: this._locale ?? undefined,
+            messages: this._messages ?? undefined,
+            i18n: this._i18n ?? undefined,
+        });
     }
 
     // ========== 私有属性 ==========
@@ -309,7 +320,7 @@ export default class MonthView extends WebComponent {
 
     private get weekDays() {
         // 从周日开始（标准日历格式）
-        return getWeekdayNames(this._locale ?? undefined);
+        return this.resolvedI18n.getWeekdayNames();
     }
 
     // ========== 事件处理 ==========
@@ -463,7 +474,7 @@ export default class MonthView extends WebComponent {
 
     // ========== 渲染 ==========
     render() {
-        const messages = this.resolvedMessages;
+        const i18n = this.resolvedI18n;
         return (
             <div class="month-view" key="month-view">
                 <div class="month-view-header" key="month-view-header">
@@ -602,9 +613,9 @@ export default class MonthView extends WebComponent {
                                             }
                                         >
                                             {isExpanded
-                                                ? messages.collapse
-                                                : formatCountMessage(
-                                                      messages.moreEvents,
+                                                ? i18n.t("collapse")
+                                                : i18n.t(
+                                                      "moreEvents",
                                                       dayEvents.length - 3,
                                                   )}
                                         </div>

@@ -271,4 +271,111 @@ describe("Calendar i18n (RFC-0055)", () => {
       calendar.shadowRoot!.querySelector(".calendar-today-button")?.textContent,
     ).toBe("Right now");
   });
+
+  it("allows replacing i18n completely via i18n adapter (t, weekdays, formatters) and resetting", async () => {
+    calendar.date = fixedDate;
+    calendar.events = makeEventsOn(fixedDate, 4);
+    calendar.i18n = {
+      locale: "de",
+      weekdays: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"],
+      t: (key, params) => {
+        const dict: Record<string, string> = {
+          previous: "Zurück",
+          next: "Weiter",
+          today: "Heute!",
+          monthView: "Monat",
+          weekView: "Woche",
+          dayView: "Tag",
+          newEvent: "Neuer Termin",
+          collapse: "Weniger",
+          moreEvents: `+${params?.count ?? 0} mehr`,
+          eventCount: `${params?.count ?? 0} Termine`,
+          resizeEvent: "Dauer ändern",
+        };
+        return dict[key];
+      },
+      formatters: {
+        formatMonthTitle: (d) => `MONAT ${d.getFullYear()}-${d.getMonth() + 1}`,
+        formatWeekRange: (s, e) => `WOCHE ${s.getDate()}..${e.getDate()}`,
+        formatDayTitle: (d) => `TAG ${d.getDate()}.${d.getMonth() + 1}`,
+      },
+    };
+    container.appendChild(calendar);
+    await waitForRender();
+
+    const root = calendar.shadowRoot!;
+    expect(root.querySelector(".calendar-today-button")?.textContent).toBe(
+      "Heute!",
+    );
+    expect(
+      root.querySelector(".calendar-nav-button")?.getAttribute("aria-label"),
+    ).toBe("Zurück");
+    expect(
+      Array.from(root.querySelectorAll(".calendar-view-button")).map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["Monat", "Woche", "Tag"]);
+    expect(root.querySelector(".calendar-toolbar-date")?.textContent).toBe(
+      "MONAT 2026-9",
+    );
+
+    const monthView = root.querySelector("wsx-month-view")!;
+    expect(
+      Array.from(
+        monthView.shadowRoot!.querySelectorAll(".month-view-day-header"),
+      ).map((el) => el.textContent),
+    ).toEqual(["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]);
+    const moreBtn = monthView.shadowRoot!.querySelector(
+      ".month-view-more",
+    ) as HTMLElement;
+    expect(moreBtn.textContent).toBe("+1 mehr");
+    moreBtn.click();
+    await waitForRender();
+    expect(
+      monthView.shadowRoot!.querySelector(".month-view-more")?.textContent,
+    ).toBe("Weniger");
+
+    calendar.view = "week";
+    await waitForRender();
+    expect(root.querySelector(".calendar-toolbar-date")?.textContent).toMatch(
+      /^WOCHE \d+\.\.\d+$/,
+    );
+    const weekView = root.querySelector("wsx-week-view")!;
+    expect(weekView.shadowRoot!.textContent).toContain("4 Termine");
+    expect(
+      weekView
+        .shadowRoot!.querySelector(".week-view-resize-handle")
+        ?.getAttribute("title"),
+    ).toBe("Dauer ändern");
+
+    calendar.view = "day";
+    await waitForRender();
+    expect(root.querySelector(".calendar-toolbar-date")?.textContent).toBe(
+      "TAG 7.9",
+    );
+    const dayView = root.querySelector("wsx-day-view")!;
+    expect(
+      dayView.shadowRoot!.querySelector(".day-view-date")?.textContent,
+    ).toBe("TAG 7.9");
+    expect(
+      dayView.shadowRoot!.querySelector(".day-view-events-count")?.textContent,
+    ).toBe("4 Termine");
+
+    const onCreate = vi.fn();
+    calendar.addEventListener("event-create", onCreate);
+    (
+      dayView.shadowRoot!.querySelector(".day-view-hour-cell") as HTMLElement
+    ).click();
+    expect(onCreate.mock.calls[0][0].detail.event.title).toBe("Neuer Termin");
+
+    // Resetting i18n restores legacy Chinese defaults
+    calendar.i18n = undefined;
+    await waitForRender();
+    expect(root.querySelector(".calendar-today-button")?.textContent).toBe(
+      "今天",
+    );
+    expect(
+      dayView.shadowRoot!.querySelector(".day-view-events-count")?.textContent,
+    ).toBe("4 个事件");
+  });
 });

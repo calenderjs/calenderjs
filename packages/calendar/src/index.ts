@@ -22,6 +22,7 @@ export {
   ZH_MESSAGES,
   EN_MESSAGES,
   resolveCalendarMessages,
+  resolveCalendarI18n,
   getWeekdayNames,
   formatMonthTitle,
   formatWeekRange,
@@ -29,7 +30,13 @@ export {
   formatEventDateTime,
   formatCountMessage,
 } from "./i18n";
-export type { CalendarMessages, CountMessage } from "./i18n";
+export type {
+  CalendarMessages,
+  CalendarFormatters,
+  CalendarI18n,
+  ResolvedCalendarI18n,
+  CountMessage,
+} from "./i18n";
 
 // 导出事件详情插件机制（RFC-0012）
 export { EventDetailPluginRegistry } from "./plugins/EventDetailPluginRegistry";

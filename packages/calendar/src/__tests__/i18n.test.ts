@@ -10,7 +10,9 @@ import {
   getWeekdayNames,
   isChineseLocale,
   normalizeLocale,
+  parseI18nInput,
   parseMessagesInput,
+  resolveCalendarI18n,
   resolveCalendarMessages,
 } from "../i18n";
 
@@ -178,5 +180,101 @@ describe("i18n helpers", () => {
     } finally {
       proto.formatRange = original;
     }
+  });
+
+  it("parseI18nInput accepts plain objects and rejects null/arrays/primitives", () => {
+    const adapter = { locale: "en" };
+    expect(parseI18nInput(undefined)).toBeUndefined();
+    expect(parseI18nInput(null)).toBeUndefined();
+    expect(parseI18nInput(adapter)).toBe(adapter);
+    expect(parseI18nInput([] as unknown as typeof adapter)).toBeUndefined();
+    expect(parseI18nInput("en" as unknown as typeof adapter)).toBeUndefined();
+  });
+
+  it("resolveCalendarI18n supports custom translator t(), precedence, weekdays, and formatters", () => {
+    const tSpy = vi.fn((key: string, params?: { count?: number }) => {
+      if (key === "today") return "Custom Today";
+      if (key === "eventCount") return `${params?.count ?? 0} CUSTOM`;
+      if (key === "moreEvents") return "+{count} EXTRA";
+      return undefined;
+    });
+    const resolved = resolveCalendarI18n({
+      messages: { next: "Direct Next" },
+      i18n: {
+        locale: "fr",
+        messages: {
+          previous: "Adapter Prev",
+          next: "Adapter Next",
+          eventCount: (n) => `${n} FROM_ADAPTER_MSG`,
+        },
+        weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+        t: tSpy,
+        formatters: {
+          formatMonthTitle: (d, loc) => `M:${d.getFullYear()}:${loc}`,
+          formatWeekRange: (s, e, loc) =>
+            `W:${s.getDate()}-${e.getDate()}:${loc}`,
+          formatDayTitle: (d, loc) => `D:${d.getDate()}:${loc}`,
+          formatEventDateTime: (d, loc) =>
+            `T:${d instanceof Date ? d.getUTCFullYear() : d}:${loc}`,
+        },
+      },
+    });
+
+    expect(resolved.locale).toBe("fr");
+    expect(resolved.t("next")).toBe("Direct Next");
+    expect(resolved.t("previous")).toBe("Adapter Prev");
+    expect(resolved.t("today")).toBe("Custom Today");
+    expect(resolved.t("eventCount", 3)).toBe("3 FROM_ADAPTER_MSG");
+    expect(resolved.t("moreEvents", 2)).toBe("+2 EXTRA");
+    expect(resolved.t("collapse")).toBe("Collapse");
+    expect(resolved.getWeekdayNames()).toEqual([
+      "Su",
+      "Mo",
+      "Tu",
+      "We",
+      "Th",
+      "Fr",
+      "Sa",
+    ]);
+
+    const d = new Date(Date.UTC(2026, 8, 7, 10, 0, 0));
+    const end = new Date(Date.UTC(2026, 8, 12, 10, 0, 0));
+    expect(resolved.formatMonthTitle(d)).toBe("M:2026:fr");
+    expect(resolved.formatWeekRange(d, end)).toBe("W:7-12:fr");
+    expect(resolved.formatDayTitle(d)).toBe("D:7:fr");
+    expect(resolved.formatEventDateTime(d)).toBe("T:2026:fr");
+    expect(tSpy).toHaveBeenCalledWith("moreEvents", { count: 2 });
+
+    // Custom getWeekdayNames formatter overrides weekdays tuple; adapter t handles eventCount when messages omit it
+    const withCustomDays = resolveCalendarI18n({
+      i18n: {
+        locale: "en",
+        weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+        t: (key, params) =>
+          key === "eventCount" ? `${params?.count} via-t` : undefined,
+        formatters: {
+          getWeekdayNames: () => ["D0", "D1", "D2", "D3", "D4", "D5", "D6"],
+        },
+      },
+    });
+    expect(withCustomDays.getWeekdayNames()).toEqual([
+      "D0",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+    ]);
+    expect(withCustomDays.t("eventCount", 4)).toBe("4 via-t");
+    // Direct messages override adapter t() even with function value
+    const withDirectFn = resolveCalendarI18n({
+      messages: { eventCount: (n) => `${n} direct-fn` },
+      i18n: {
+        t: (key, params) =>
+          key === "eventCount" ? `${params?.count} via-t` : undefined,
+      },
+    });
+    expect(withDirectFn.t("eventCount", 7)).toBe("7 direct-fn");
   });
 });

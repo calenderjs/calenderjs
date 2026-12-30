@@ -64,6 +64,8 @@ import { Calendar } from "@calenderjs/vue";
 </template>
 ```
 
+如需接入 `i18next`、`react-intl`、`vue-i18n`、`dayjs` 等外部库完全替换文案与日期格式化，可传入 `i18n` 适配器（支持 `locale`、`messages`、`t`、`weekdays`、`formatters`）。
+
 ## 使用 Event DSL
 
 定义事件类型并编译为 Data Model：

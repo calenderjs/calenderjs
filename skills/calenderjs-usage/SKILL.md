@@ -154,6 +154,34 @@ registry.register(defaultPlugin);
 const detail = registry.describe(event); // or override: registry.describe(event, { locale: "zh-CN", messages: { detailLocation: "Where" } })
 ```
 
+### Replacing the entire i18n engine (`i18n: CalendarI18n`)
+
+Pass an `i18n` adapter (property-only on `<wsx-calendar>`, prop on React/Vue `<Calendar>`, or option on `EventDetailPluginRegistry`) to plug in `i18next`, `react-intl`, `vue-i18n`, `dayjs`, `date-fns`, etc. — overriding `t()`, weekday names, and all date/range/time formatters:
+
+```ts
+import type { CalendarI18n } from "@calenderjs/calendar";
+
+const i18nAdapter: CalendarI18n = {
+  locale: "en",
+  weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+  t: (key, params) => i18next.t(`calendar.${key}`, params),
+  formatters: {
+    formatMonthTitle: (date, locale) =>
+      dayjs(date)
+        .locale(locale ?? "en")
+        .format("MMM YYYY"),
+    formatWeekRange: (start, end) =>
+      `${dayjs(start).format("MMM D")} - ${dayjs(end).format("MMM D")}`,
+    formatDayTitle: (date) => dayjs(date).format("YYYY-MM-DD"),
+    formatEventDateTime: (date) => dayjs(date).format("YYYY-MM-DD HH:mm"),
+  },
+};
+
+cal.i18n = i18nAdapter; // or <Calendar i18n={i18nAdapter} /> / :i18n="i18nAdapter"
+```
+
+Precedence: `messages[key]` > `i18n.messages[key]` > `i18n.t(key, params)` > built-in defaults (`zh` when unset, `en` for non-`zh`). For weekdays: `i18n.formatters.getWeekdayNames` > `i18n.weekdays` (7-item tuple) > built-in `Intl.DateTimeFormat`.
+
 ## Common pitfalls
 
 - **SSR**: the React (and Vue) wrapper defers registering the Web Component until mount, guarded by an internal client-only flag. Don't call `document.createElement("wsx-calendar")` or set DOM properties during server rendering — wait for the client-mount effect, which the wrappers already do for you.

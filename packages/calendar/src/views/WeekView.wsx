@@ -19,12 +19,13 @@ import { upgradeProperties } from "../utils/upgrade-property";
 import { startPointerDrag, findMatchAtPoint } from "../utils/pointer-drag";
 import { DEFAULT_HOUR_CELL_HEIGHT_PX, snapMinuteWithinHour, snapMinutesFromPixelOffset } from "../utils/time-grid";
 import {
-    formatCountMessage,
-    getWeekdayNames,
     normalizeLocale,
+    parseI18nInput,
     parseMessagesInput,
-    resolveCalendarMessages,
+    resolveCalendarI18n,
+    type CalendarI18n,
     type CalendarMessages,
+    type ResolvedCalendarI18n,
 } from "../i18n";
 import styles from "./WeekView.css?inline";
 
@@ -36,6 +37,7 @@ const UPGRADABLE_PROPS = [
     "user",
     "locale",
     "messages",
+    "i18n",
 ] as const;
 
 /**
@@ -65,6 +67,7 @@ export default class WeekView extends WebComponent {
     };
     @state private _locale: string | null = null;
     @state private _messages: Partial<CalendarMessages> | null = null;
+    @state private _i18n: CalendarI18n | null = null;
     // 保存"今天"的日期，确保在切换视图时不会改变
     private readonly _today: Date;
 
@@ -139,11 +142,19 @@ export default class WeekView extends WebComponent {
         this._messages = parseMessagesInput(value) ?? null;
     }
 
-    private get resolvedMessages(): CalendarMessages {
-        return resolveCalendarMessages(
-            this._locale ?? undefined,
-            this._messages ?? undefined,
-        );
+    get i18n(): CalendarI18n | undefined {
+        return this._i18n ?? undefined;
+    }
+    set i18n(value: CalendarI18n | undefined | null) {
+        this._i18n = parseI18nInput(value) ?? null;
+    }
+
+    private get resolvedI18n(): ResolvedCalendarI18n {
+        return resolveCalendarI18n({
+            locale: this._locale ?? undefined,
+            messages: this._messages ?? undefined,
+            i18n: this._i18n ?? undefined,
+        });
     }
 
     // ========== 私有属性 ==========
@@ -610,8 +621,8 @@ export default class WeekView extends WebComponent {
 
     // ========== 渲染 ==========
     render() {
-        const messages = this.resolvedMessages;
-        const weekDays = getWeekdayNames(this._locale ?? undefined);
+        const i18n = this.resolvedI18n;
+        const weekDays = i18n.getWeekdayNames();
         return (
             <div
                 class="week-view"
@@ -665,10 +676,7 @@ export default class WeekView extends WebComponent {
                                     class="week-view-day-events-count"
                                     key={`week-header-count-${dayKey}`}
                                 >
-                                    {formatCountMessage(
-                                        messages.eventCount,
-                                        dayEvents.length,
-                                    )}
+                                    {i18n.t("eventCount", dayEvents.length)}
                                 </div>
                             </div>
                         );
@@ -812,7 +820,7 @@ export default class WeekView extends WebComponent {
                                                 <div
                                                     class="week-view-resize-handle"
                                                     key={`time-slot-event-${event.id}-resize`}
-                                                    title={messages.resizeEvent}
+                                                    title={i18n.t("resizeEvent")}
                                                 ></div>
                                             </div>
                                         );

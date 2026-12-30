@@ -231,4 +231,24 @@ describe("RFC-0055 locale 与 messages prop 透传", () => {
     expect(element.locale).toBeUndefined();
     expect(element.messages).toBeUndefined();
   });
+
+  it("i18n adapter prop 挂载透传、更新与重置", async () => {
+    const adapter = {
+      locale: "fr",
+      t: (key: string) => (key === "today" ? "Aujourd'hui" : undefined),
+    };
+    const w = render({ i18n: adapter });
+    const element = getElement(w) as HTMLElement & { i18n?: typeof adapter };
+    expect(element.i18n).toEqual(adapter);
+
+    const next = {
+      locale: "de",
+      weekdays: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"] as const,
+    };
+    await w.setProps({ i18n: next });
+    expect(element.i18n).toEqual(next);
+
+    await w.setProps({ i18n: undefined });
+    expect(element.i18n).toBeUndefined();
+  });
 });

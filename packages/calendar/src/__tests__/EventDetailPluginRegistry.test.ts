@@ -237,4 +237,38 @@ describe("built-in plugins", () => {
       "参与者",
     );
   });
+
+  it("EventDetailPluginRegistry 支持通过 i18n 适配器替换翻译与时间格式化", () => {
+    const registry = new EventDetailPluginRegistry({
+      i18n: {
+        locale: "en",
+        t: (key) => (key === "detailAttendees" ? "Guests" : undefined),
+        formatters: {
+          formatEventDateTime: (d) =>
+            `FMT(${d instanceof Date ? d.toISOString().slice(0, 10) : d})`,
+        },
+      },
+    });
+    registry.register(appointmentPlugin);
+    registry.register(defaultPlugin);
+
+    const res = registry.describe(makeEvent({ title: "Custom" }));
+    expect(res.fields.find((f) => f.key === "attendees")?.label).toBe("Guests");
+    expect(res.fields.find((f) => f.key === "startTime")?.value).toBe(
+      "FMT(2026-01-01)",
+    );
+
+    const overridden = registry.describe(makeEvent({ title: "Custom" }), {
+      i18n: {
+        messages: { detailLocation: "Room" },
+        formatters: { formatEventDateTime: () => "CALL-FMT" },
+      },
+    });
+    expect(overridden.fields.find((f) => f.key === "location")?.label).toBe(
+      "Room",
+    );
+    expect(overridden.fields.find((f) => f.key === "startTime")?.value).toBe(
+      "CALL-FMT",
+    );
+  });
 });

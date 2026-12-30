@@ -140,7 +140,7 @@ CalenderJS 是基于日历的事件/预约管理系统 monorepo：
 
 4b. **国际化与 UI 文案规范（RFC-0055）**
 
-- **严禁**在 `packages/calendar`、`packages/react`、`packages/vue` 中新增硬编码中文（或单一语言）UI 文案；所有面向用户的按钮、标签、计数、tooltip、日期/星期格式、SSR 占位符与内置事件详情插件文案必须统一经过 `packages/calendar/src/i18n.ts`（`CalendarMessages`、`resolveCalendarMessages`、`formatCountMessage` 与 `Intl.DateTimeFormat` 封装函数）。
+- **严禁**在 `packages/calendar`、`packages/react`、`packages/vue` 中新增硬编码中文（或单一语言）UI 文案；所有面向用户的按钮、标签、计数、tooltip、日期/星期格式、SSR 占位符与内置事件详情插件文案必须统一经过 `packages/calendar/src/i18n.ts`（`CalendarMessages`、`CalendarI18n`、`resolveCalendarI18n`、`resolveCalendarMessages`、`formatCountMessage` 与 `Intl.DateTimeFormat` 封装函数）。
 - **保持向后兼容**：未设置 `locale` 时保持现有中文默认输出；设置 `locale="en"`（或其他非 `zh` 的 BCP 47 标签）时，组件 UI、SSR 占位符与内置详情插件不得包含中文字符或中文标点（如 `、`）。
 - **React SSR 安全**：`@calenderjs/react` 顶层只能使用 `import type` 引入 `@calenderjs/calendar` 的类型，运行时注册必须保留在客户端 `useEffect` 的动态 `import("@calenderjs/calendar")` 中，避免 Next.js 等 SSR 环境因访问 `HTMLElement` 报错。
 - **同步消费者文档**：任何公开 prop、attribute、事件或能力变更必须同步更新 `skills/calenderjs-usage/SKILL.md` 及对应包的 `README.md`。
