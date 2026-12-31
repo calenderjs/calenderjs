@@ -27,6 +27,15 @@ import {
     toStateIso,
 } from "./utils/state-date";
 import { upgradeProperties } from "./utils/upgrade-property";
+import {
+    normalizeLocale,
+    parseI18nInput,
+    parseMessagesInput,
+    resolveCalendarI18n,
+    type CalendarI18n,
+    type CalendarMessages,
+    type ResolvedCalendarI18n,
+} from "./i18n";
 // 导入视图组件以确保它们被注册
 import "./views/DayView.wsx";
 import "./views/MonthView.wsx";
@@ -47,6 +56,10 @@ const UPGRADABLE_PROPS = [
     "defaultView",
     "events",
     "user",
+    "mode",
+    "locale",
+    "messages",
+    "i18n",
     "eventDSL",
     "eventTypeDefinitions",
     "eventRuntime",
@@ -58,7 +71,7 @@ const VALID_VIEWS = ["month", "week", "day"] as const;
 export default class Calendar extends WebComponent {
     // ========== 观察的属性（Web Components 标准 - 对外使用） ==========
     static get observedAttributes() {
-        return ["view", "date", "events", "user", "mode"];
+        return ["view", "date", "events", "user", "mode", "locale", "messages"];
     }
 
     // ========== 内部状态（@state 装饰器） ==========
@@ -79,6 +92,9 @@ export default class Calendar extends WebComponent {
         | EventTypeAST[]
         | null = null;
     @state private _mode: "readonly" | "editable" = "editable";
+    @state private _locale: string | null = null;
+    @state private _messages: Partial<CalendarMessages> | null = null;
+    @state private _i18n: CalendarI18n | null = null;
     private _isViewTransitioning: boolean = false;
     private _transitionTimer: any = null;
     private _eventRuntime: EventRuntime | null = null;
@@ -132,6 +148,40 @@ export default class Calendar extends WebComponent {
         if (value === "readonly" || value === "editable") {
             this._mode = value;
         }
+    }
+
+    /** BCP 47 语言标签；未设置时保持现有中文默认输出 */
+    get locale(): string | undefined {
+        return this._locale ?? undefined;
+    }
+    set locale(value: string | undefined | null) {
+        this._locale = normalizeLocale(value) ?? null;
+    }
+
+    /** 可覆盖的 UI 文案；支持部分字段覆盖或 JSON 字符串（attribute） */
+    get messages(): Partial<CalendarMessages> | undefined {
+        return this._messages ?? undefined;
+    }
+    set messages(value: Partial<CalendarMessages> | string | undefined | null) {
+        this._messages = parseMessagesInput(value) ?? null;
+        this.syncChildViewI18n();
+    }
+
+    /** 可完全替换的国际化适配器（t、formatters、weekdays、locale、messages） */
+    get i18n(): CalendarI18n | undefined {
+        return this._i18n ?? undefined;
+    }
+    set i18n(value: CalendarI18n | undefined | null) {
+        this._i18n = parseI18nInput(value) ?? null;
+        this.syncChildViewI18n();
+    }
+
+    private get resolvedI18n(): ResolvedCalendarI18n {
+        return resolveCalendarI18n({
+            locale: this._locale ?? undefined,
+            messages: this._messages ?? undefined,
+            i18n: this._i18n ?? undefined,
+        });
     }
 
     /** 规范属性名；同时设置 eventDSL 时以此为准 */
@@ -221,6 +271,35 @@ export default class Calendar extends WebComponent {
         // 框架（React 等）可能在升级前就赋值，需重新过 setter
         upgradeProperties(this, UPGRADABLE_PROPS);
         this.setupEventListeners();
+    }
+
+    onRendered() {
+        super.onRendered?.();
+        this.syncChildViewI18n();
+    }
+
+    /**
+     * 通过 property 而非 HTML attribute 向子视图同步 messages 与 i18n，
+     * 避免 JSON.stringify 丢失函数型模板、翻译器与自定义 formatter。
+     */
+    private syncChildViewI18n() {
+        const viewEl = this.shadowRoot?.querySelector(
+            "wsx-month-view, wsx-week-view, wsx-day-view"
+        ) as
+            | (HTMLElement & {
+                  messages?: Partial<CalendarMessages>;
+                  i18n?: CalendarI18n;
+              })
+            | null;
+        if (!viewEl) return;
+        const nextMessages = this._messages ?? undefined;
+        if (viewEl.messages !== nextMessages) {
+            viewEl.messages = nextMessages;
+        }
+        const nextI18n = this._i18n ?? undefined;
+        if (viewEl.i18n !== nextI18n) {
+            viewEl.i18n = nextI18n;
+        }
     }
 
     onDisconnected() {
@@ -348,7 +427,7 @@ export default class Calendar extends WebComponent {
         const newEvent: CalendarEvent = {
             id: `event-${Date.now()}`,
             type: defaultType,
-            title: "新事件",
+            title: this.resolvedI18n.t("newEvent"),
             startTime,
             endTime,
         };
@@ -442,6 +521,12 @@ export default class Calendar extends WebComponent {
                     this._mode = "editable";
                 }
                 break;
+            case "locale":
+                this.locale = newValue;
+                break;
+            case "messages":
+                this.messages = newValue;
+                break;
         }
     }
 
@@ -456,6 +541,7 @@ export default class Calendar extends WebComponent {
     }
 
     private renderToolbar() {
+        const i18n = this.resolvedI18n;
         return (
             <div class="calendar-toolbar" key="calendar-toolbar">
                 <div class="calendar-toolbar-left" key="calendar-toolbar-left">
@@ -463,7 +549,7 @@ export default class Calendar extends WebComponent {
                         class="calendar-nav-button"
                         key="calendar-nav-prev"
                         onClick={() => this.handleNavigate(-1)}
-                        aria-label="上一页"
+                        aria-label={i18n.t("previous")}
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" key="calendar-nav-prev-svg">
                             <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" key="calendar-nav-prev-path" />
@@ -473,7 +559,7 @@ export default class Calendar extends WebComponent {
                         class="calendar-nav-button"
                         key="calendar-nav-next"
                         onClick={() => this.handleNavigate(1)}
-                        aria-label="下一页"
+                        aria-label={i18n.t("next")}
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" key="calendar-nav-next-svg">
                             <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" key="calendar-nav-next-path" />
@@ -484,7 +570,7 @@ export default class Calendar extends WebComponent {
                         key="calendar-today-btn"
                         onClick={() => this.handleToday()}
                     >
-                        今天
+                        {i18n.t("today")}
                     </button>
                     <div class="calendar-toolbar-date" key="calendar-toolbar-date">
                         {this.formatViewDate()}
@@ -499,7 +585,7 @@ export default class Calendar extends WebComponent {
                             key="calendar-view-btn-month"
                             onClick={() => this.handleViewChange("month")}
                         >
-                            月
+                            {i18n.t("monthView")}
                         </button>
                         <button
                             class={`calendar-view-button ${
@@ -508,7 +594,7 @@ export default class Calendar extends WebComponent {
                             key="calendar-view-btn-week"
                             onClick={() => this.handleViewChange("week")}
                         >
-                            周
+                            {i18n.t("weekView")}
                         </button>
                         <button
                             class={`calendar-view-button ${
@@ -517,7 +603,7 @@ export default class Calendar extends WebComponent {
                             key="calendar-view-btn-day"
                             onClick={() => this.handleViewChange("day")}
                         >
-                            日
+                            {i18n.t("dayView")}
                         </button>
                     </div>
                 </div>
@@ -569,6 +655,7 @@ export default class Calendar extends WebComponent {
                 events={JSON.stringify(this.displayEvents)}
                 selected-date={this.currentDate.toISOString()}
                 user={this.user ? JSON.stringify(this.user) : undefined}
+                locale={this.resolvedI18n.locale ?? ""}
             ></wsx-month-view>
         );
     }
@@ -582,6 +669,7 @@ export default class Calendar extends WebComponent {
                 events={JSON.stringify(this.displayEvents)}
                 selected-date={this.currentDate.toISOString()}
                 user={this.user ? JSON.stringify(this.user) : undefined}
+                locale={this.resolvedI18n.locale ?? ""}
             ></wsx-week-view>
         );
     }
@@ -594,6 +682,7 @@ export default class Calendar extends WebComponent {
                 view-date={this.currentDate.toISOString()}
                 events={JSON.stringify(this.displayEvents)}
                 user={this.user ? JSON.stringify(this.user) : undefined}
+                locale={this.resolvedI18n.locale ?? ""}
             ></wsx-day-view>
         );
     }
@@ -601,19 +690,16 @@ export default class Calendar extends WebComponent {
     // ========== 工具方法 ==========
     private formatViewDate() {
         const date = this.currentDate;
+        const i18n = this.resolvedI18n;
         switch (this.currentView) {
             case "month":
-                return `${date.getFullYear()}年${date.getMonth() + 1}月`;
-            case "week":
-                const weekStart = getWeekDates(date)[0];
-                const weekEnd = getWeekDates(date)[6];
-                return `${weekStart.getMonth() + 1}/${weekStart.getDate()} - ${
-                    weekEnd.getMonth() + 1
-                }/${weekEnd.getDate()}`;
+                return i18n.formatMonthTitle(date);
+            case "week": {
+                const weekDates = getWeekDates(date);
+                return i18n.formatWeekRange(weekDates[0], weekDates[6]);
+            }
             case "day":
-                return `${date.getFullYear()}年${
-                    date.getMonth() + 1
-                }月${date.getDate()}日`;
+                return i18n.formatDayTitle(date);
             default:
                 return "";
         }

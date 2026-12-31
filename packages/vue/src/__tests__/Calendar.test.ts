@@ -203,3 +203,52 @@ describe("RFC-0053 mode prop 透传", () => {
     expect(element.mode).toBe("readonly");
   });
 });
+
+describe("RFC-0055 locale 与 messages prop 透传", () => {
+  it("挂载时透传 locale 与 messages 到底层 wsx-calendar property", () => {
+    const messages = { today: "Now" };
+    const w = render({ locale: "en", messages });
+    const element = getElement(w) as HTMLElement & {
+      locale?: string;
+      messages?: { today?: string };
+    };
+    expect(element.locale).toBe("en");
+    expect(element.messages).toEqual(messages);
+  });
+
+  it("locale 与 messages 变化及重置时同步到底层 property", async () => {
+    const w = render({ locale: "en", messages: { today: "Now" } });
+    const element = getElement(w) as HTMLElement & {
+      locale?: string;
+      messages?: { today?: string };
+    };
+
+    await w.setProps({ locale: "fr", messages: { today: "Aujourd'hui" } });
+    expect(element.locale).toBe("fr");
+    expect(element.messages).toEqual({ today: "Aujourd'hui" });
+
+    await w.setProps({ locale: undefined, messages: undefined });
+    expect(element.locale).toBeUndefined();
+    expect(element.messages).toBeUndefined();
+  });
+
+  it("i18n adapter prop 挂载透传、更新与重置", async () => {
+    const adapter = {
+      locale: "fr",
+      t: (key: string) => (key === "today" ? "Aujourd'hui" : undefined),
+    };
+    const w = render({ i18n: adapter });
+    const element = getElement(w) as HTMLElement & { i18n?: typeof adapter };
+    expect(element.i18n).toEqual(adapter);
+
+    const next = {
+      locale: "de",
+      weekdays: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"] as const,
+    };
+    await w.setProps({ i18n: next });
+    expect(element.i18n).toEqual(next);
+
+    await w.setProps({ i18n: undefined });
+    expect(element.i18n).toBeUndefined();
+  });
+});

@@ -98,6 +98,28 @@ function App() {
 }
 ```
 
+### 国际化与 SSR 占位文案
+
+未设置 `locale` 时保留中文默认文案与 `"加载中..."` SSR 占位符；传入 BCP 47 `locale`（如 `"en"`）后工具栏、视图、标题与 SSR 占位符均切换为英文，并可通过 `messages` 覆盖任意文案（含 `loading`）：
+
+```tsx
+import { Calendar } from "@calenderjs/react";
+
+function App() {
+  return (
+    <Calendar
+      view="week"
+      date={new Date()}
+      events={events}
+      locale="en"
+      messages={{ today: "Now", loading: "Loading calendar..." }}
+    />
+  );
+}
+```
+
+也可传入 `i18n: CalendarI18n` 完全替换翻译函数 `t`、星期名 `weekdays` 与全部日期/时间格式化函数 `formatters`（同时驱动 SSR 占位符）。
+
 ## ResizableSplitter 组件
 
 `ResizableSplitter` 是一个通用的可调整大小的分割面板组件，可用于创建可拖拽调整的左右分栏布局。
@@ -152,16 +174,20 @@ function App() {
 
 ### Calendar Props
 
-| 属性           | 类型                                                             | 默认值      | 说明                 |
-| -------------- | ---------------------------------------------------------------- | ----------- | -------------------- |
-| `view`         | `'month' \| 'week' \| 'day'`                                     | `'month'`   | 初始视图             |
-| `date`         | `string \| Date`                                                 | 当前日期    | 初始日期             |
-| `events`       | `Event[]`                                                        | `[]`        | 事件列表（数据模型） |
-| `user`         | `any`                                                            | `undefined` | 当前用户             |
-| `onDateChange` | `(e: CustomEvent<{ date: Date }>) => void`                       | -           | 日期变化回调         |
-| `onViewChange` | `(e: CustomEvent<{ view: 'month' \| 'week' \| 'day' }>) => void` | -           | 视图切换回调         |
-| `className`    | `string`                                                         | -           | CSS 类名             |
-| `style`        | `React.CSSProperties`                                            | -           | 内联样式             |
+| 属性           | 类型                                                             | 默认值       | 说明                                                      |
+| -------------- | ---------------------------------------------------------------- | ------------ | --------------------------------------------------------- |
+| `view`         | `'month' \| 'week' \| 'day'`                                     | `'month'`    | 初始视图                                                  |
+| `date`         | `string \| Date`                                                 | 当前日期     | 初始日期                                                  |
+| `events`       | `Event[]`                                                        | `[]`         | 事件列表（数据模型）                                      |
+| `user`         | `User`                                                           | `undefined`  | 当前用户                                                  |
+| `mode`         | `'readonly' \| 'editable'`                                       | `'editable'` | 编辑模式                                                  |
+| `locale`       | `string`                                                         | `undefined`  | BCP 47 语言标签（未设置时保留中文默认输出）               |
+| `messages`     | `Partial<CalendarMessages>`                                      | `undefined`  | 可覆盖 UI 文案（含 SSR 占位符 `loading` 与计数模板函数）  |
+| `i18n`         | `CalendarI18n`                                                   | `undefined`  | 可完全替换的国际化适配器（`t`、`formatters`、`weekdays`） |
+| `onDateChange` | `(e: CustomEvent<{ date: Date }>) => void`                       | -            | 日期变化回调                                              |
+| `onViewChange` | `(e: CustomEvent<{ view: 'month' \| 'week' \| 'day' }>) => void` | -            | 视图切换回调                                              |
+| `className`    | `string`                                                         | -            | CSS 类名                                                  |
+| `style`        | `React.CSSProperties`                                            | -            | 内联样式                                                  |
 
 ### CalendarRef
 

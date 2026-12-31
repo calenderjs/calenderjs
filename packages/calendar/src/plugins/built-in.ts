@@ -1,32 +1,37 @@
 import type { Event } from "@calenderjs/event-model";
-import type { EventDetailPlugin, EventDetailDescription } from "./types";
-
-function formatDateTime(date: Date): string {
-  return date.toLocaleString();
-}
+import type {
+  EventDetailPlugin,
+  EventDetailDescription,
+  EventDetailDescribeOptions,
+} from "./types";
+import { resolveCalendarI18n } from "../i18n";
 
 /** 兜底插件：没有具体类型插件匹配时，展示通用字段 */
 export const defaultPlugin: EventDetailPlugin = {
   name: "default",
   type: "*",
   supports: () => true,
-  describe(event: Event): EventDetailDescription {
+  describe(
+    event: Event,
+    options?: EventDetailDescribeOptions,
+  ): EventDetailDescription {
+    const i18n = resolveCalendarI18n(options);
     return {
       title: event.title,
       fields: [
         {
           key: "startTime",
-          label: "开始时间",
-          value: formatDateTime(event.startTime),
+          label: i18n.t("detailStartTime"),
+          value: i18n.formatEventDateTime(event.startTime),
         },
         {
           key: "endTime",
-          label: "结束时间",
-          value: formatDateTime(event.endTime),
+          label: i18n.t("detailEndTime"),
+          value: i18n.formatEventDateTime(event.endTime),
         },
         {
           key: "data",
-          label: "附加数据",
+          label: i18n.t("detailData"),
           value: JSON.stringify(event.data ?? {}),
         },
       ],
@@ -40,7 +45,11 @@ export const appointmentPlugin: EventDetailPlugin = {
   type: "meeting",
   priority: 0,
   supports: (event: Event) => event.type === "meeting",
-  describe(event: Event): EventDetailDescription {
+  describe(
+    event: Event,
+    options?: EventDetailDescribeOptions,
+  ): EventDetailDescription {
+    const i18n = resolveCalendarI18n(options);
     const data = (event.data ?? {}) as {
       attendees?: string[];
       location?: string;
@@ -50,20 +59,26 @@ export const appointmentPlugin: EventDetailPlugin = {
       fields: [
         {
           key: "startTime",
-          label: "开始时间",
-          value: formatDateTime(event.startTime),
+          label: i18n.t("detailStartTime"),
+          value: i18n.formatEventDateTime(event.startTime),
         },
         {
           key: "endTime",
-          label: "结束时间",
-          value: formatDateTime(event.endTime),
+          label: i18n.t("detailEndTime"),
+          value: i18n.formatEventDateTime(event.endTime),
         },
         {
           key: "attendees",
-          label: "参与者",
-          value: (data.attendees ?? []).join("、") || "无",
+          label: i18n.t("detailAttendees"),
+          value:
+            (data.attendees ?? []).join(i18n.t("detailListSeparator")) ||
+            i18n.t("detailEmptyAttendees"),
         },
-        { key: "location", label: "地点", value: data.location ?? "未指定" },
+        {
+          key: "location",
+          label: i18n.t("detailLocation"),
+          value: data.location ?? i18n.t("detailEmptyLocation"),
+        },
       ],
     };
   },

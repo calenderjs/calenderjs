@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { createRoot, type Root } from "react-dom/client";
 import { act } from "react";
 import { createElement, createRef } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { Calendar, type CalendarRef } from "../Calendar";
 import type { Event } from "@calenderjs/event-model";
 
@@ -244,5 +245,84 @@ describe("RFC-0026 mode prop 透传", () => {
       | null;
 
     expect(element?.mode).toBeUndefined();
+  });
+});
+
+describe("RFC-0055 locale 与 messages 透传及 SSR 占位符", () => {
+  it("locale 与 messages prop 透传到底层 wsx-calendar property 并支持重置", () => {
+    const customMessages = { today: "Now" };
+    const ref = mount({ locale: "en", messages: customMessages });
+    const element = ref.current?.getElement() as HTMLElement & {
+      locale?: string;
+      messages?: { today?: string };
+    };
+
+    expect(element.locale).toBe("en");
+    expect(element.messages).toBe(customMessages);
+
+    act(() => {
+      root!.render(createElement(Calendar, { ref } as any));
+    });
+    expect(element.locale).toBeUndefined();
+    expect(element.messages).toBeUndefined();
+  });
+
+  it("未指定 locale/messages 时不写入对应 property", () => {
+    const ref = mount({});
+    const element = ref.current?.getElement() as HTMLElement & {
+      locale?: string;
+      messages?: unknown;
+    };
+
+    expect(element.locale).toBeUndefined();
+    expect(element.messages).toBeUndefined();
+  });
+
+  it("SSR 占位符随 locale 与 messages.loading 切换", () => {
+    expect(renderToStaticMarkup(createElement(Calendar))).toContain(
+      "加载中...",
+    );
+    expect(
+      renderToStaticMarkup(createElement(Calendar, { locale: "zh-CN" })),
+    ).toContain("加载中...");
+    const enHtml = renderToStaticMarkup(
+      createElement(Calendar, { locale: "en" }),
+    );
+    expect(enHtml).toContain("Loading...");
+    expect(enHtml).not.toMatch(/[\u4e00-\u9fff]/);
+    expect(
+      renderToStaticMarkup(
+        createElement(Calendar, {
+          locale: "en",
+          messages: { loading: "Please wait..." },
+        }),
+      ),
+    ).toContain("Please wait...");
+  });
+
+  it("i18n adapter prop 透传、重置并驱动 SSR 占位符", () => {
+    const adapter = {
+      locale: "fr",
+      t: (key: string) => (key === "loading" ? "Chargement..." : undefined),
+    };
+    const ref = mount({ i18n: adapter });
+    const element = ref.current?.getElement() as HTMLElement & {
+      i18n?: unknown;
+    };
+    expect(element.i18n).toBe(adapter);
+
+    act(() => {
+      root!.render(createElement(Calendar, { ref } as any));
+    });
+    expect(element.i18n).toBeUndefined();
+
+    expect(
+      renderToStaticMarkup(createElement(Calendar, { i18n: adapter })),
+    ).toContain("Chargement...");
+    const enViaAdapter = renderToStaticMarkup(
+      createElement(Calendar, { i18n: { locale: "en" } }),
+    );
+    expect(enViaAdapter).toContain("Loading...");
+    expect(enViaAdapter).not.toMatch(/[\u4e00-\u9fff]/);
   });
 });

@@ -13,6 +13,7 @@
 | -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
 | Fix/implement calendar views     | `.agents/skills/wsx-work/SKILL.md`                            | `packages/calendar/src/views/*.wsx`              |
 | Change Calendar API / props      | `.spec/rfc/completed/0008-calendar-component-api-redesign.md` | `packages/calendar/src/Calendar.wsx`             |
+| Calendar i18n (locale/messages)  | `.spec/rfc/completed/0055-calendar-i18n.md`                   | `packages/calendar/src/i18n.ts`                  |
 | Modify Event data shape          | `.spec/rfc/completed/0011-event-data-model-integration.md`    | `packages/event-model/src/Event.ts`              |
 | Change DSL syntax / parser       | `.spec/rfc/completed/0002-event-dsl.md`                       | `packages/event-dsl/src/event-dsl.pegjs`         |
 | Change DSL compiler output       | `.spec/rfc/completed/0002-event-dsl.md`                       | `packages/event-dsl/src/compiler.ts`             |
@@ -29,22 +30,23 @@
 
 Use these markers when reasoning about the codebase. **Do not assume PLANNED features exist.**
 
-| Feature                                                 | Status               | Notes                                    |
-| ------------------------------------------------------- | -------------------- | ---------------------------------------- |
-| Month/Week/Day views                                    | **IMPLEMENTED**      | `packages/calendar/src/views/`           |
-| Today highlight                                         | **IMPLEMENTED**      | RFC-0013                                 |
-| Calendar API (observedAttributes, getter/setter)        | **IMPLEMENTED**      | RFC-0008                                 |
-| Pure data-driven rendering (`events` prop)              | **IMPLEMENTED**      | No runtime required                      |
-| React wrapper + demo                                    | **IMPLEMENTED**      | RFC-0004                                 |
-| Event DSL parse/compile                                 | **IMPLEMENTED**      | `packages/event-dsl/`                    |
-| EventRuntime (validate/render/canPerform)               | **IMPLEMENTED**      | Wired into Calendar (RFC-0005, RFC-0018) |
-| Calendar `eventRuntime` property                        | **IMPLEMENTED**      | RFC-0005 M4                              |
-| DSL-driven render via `displayEvents`                   | **IMPLEMENTED**      | Uses `EventRuntime.render()`             |
-| validate / canPerform / proposeEvent*                   | **IMPLEMENTED**      | Calendar.wsx public methods              |
-| `extra` → `data` rename                                 | **IMPLEMENTED**      | RFC-0011 — use `Event.data`              |
-| EventDataGenerator                                      | **IMPLEMENTED**      | RFC-0011                                 |
-| Calendar plugin mechanism                               | **PLANNED**          | RFC-0012                                 |
-| Multi-tenant SaaS (spec in sibling `../site/.spec/rfc`) | **DO NOT IMPLEMENT** | RFC-0003 正文已迁出本仓                  |
+| Feature                                                 | Status               | Notes                                      |
+| ------------------------------------------------------- | -------------------- | ------------------------------------------ |
+| Month/Week/Day views                                    | **IMPLEMENTED**      | `packages/calendar/src/views/`             |
+| Today highlight                                         | **IMPLEMENTED**      | RFC-0013                                   |
+| Calendar API (observedAttributes, getter/setter)        | **IMPLEMENTED**      | RFC-0008                                   |
+| Calendar i18n (`locale` & `messages`)                   | **IMPLEMENTED**      | RFC-0055 (`packages/calendar/src/i18n.ts`) |
+| Pure data-driven rendering (`events` prop)              | **IMPLEMENTED**      | No runtime required                        |
+| React wrapper + demo                                    | **IMPLEMENTED**      | RFC-0004                                   |
+| Event DSL parse/compile                                 | **IMPLEMENTED**      | `packages/event-dsl/`                      |
+| EventRuntime (validate/render/canPerform)               | **IMPLEMENTED**      | Wired into Calendar (RFC-0005, RFC-0018)   |
+| Calendar `eventRuntime` property                        | **IMPLEMENTED**      | RFC-0005 M4                                |
+| DSL-driven render via `displayEvents`                   | **IMPLEMENTED**      | Uses `EventRuntime.render()`               |
+| validate / canPerform / proposeEvent*                   | **IMPLEMENTED**      | Calendar.wsx public methods                |
+| `extra` → `data` rename                                 | **IMPLEMENTED**      | RFC-0011 — use `Event.data`                |
+| EventDataGenerator                                      | **IMPLEMENTED**      | RFC-0011                                   |
+| Calendar plugin mechanism                               | **PLANNED**          | RFC-0012                                   |
+| Multi-tenant SaaS (spec in sibling `../site/.spec/rfc`) | **DO NOT IMPLEMENT** | RFC-0003 正文已迁出本仓                    |
 
 ---
 
@@ -80,6 +82,7 @@ packages/
   calendar/src/
     Calendar.wsx              # <wsx-calendar> root component
     Calendar.css
+    i18n.ts                   # locale / CalendarMessages / Intl formatters
     views/
       DayView.wsx / .css
       WeekView.wsx / .css

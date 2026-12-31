@@ -18,10 +18,27 @@ import {
 } from "../utils/state-date";
 import { upgradeProperties } from "../utils/upgrade-property";
 import { startPointerDrag, findMatchAtPoint } from "../utils/pointer-drag";
+import {
+    normalizeLocale,
+    parseI18nInput,
+    parseMessagesInput,
+    resolveCalendarI18n,
+    type CalendarI18n,
+    type CalendarMessages,
+    type ResolvedCalendarI18n,
+} from "../i18n";
 import styles from "./MonthView.css?inline";
 
 /** 需要在 customElements 升级时补写的公开属性 */
-const UPGRADABLE_PROPS = ["viewDate", "events", "selectedDate", "user"] as const;
+const UPGRADABLE_PROPS = [
+    "viewDate",
+    "events",
+    "selectedDate",
+    "user",
+    "locale",
+    "messages",
+    "i18n",
+] as const;
 
 /**
  * 月视图组件
@@ -30,7 +47,7 @@ const UPGRADABLE_PROPS = ["viewDate", "events", "selectedDate", "user"] as const
 export default class MonthView extends WebComponent {
     // ========== 观察的属性 ==========
     static get observedAttributes() {
-        return ["view-date", "events", "selected-date", "user"];
+        return ["view-date", "events", "selected-date", "user", "locale", "messages"];
     }
 
     // ========== 内部状态 ==========
@@ -46,6 +63,9 @@ export default class MonthView extends WebComponent {
         email: "john.doe@example.com",
         role: "user",
     };
+    @state private _locale: string | null = null;
+    @state private _messages: Partial<CalendarMessages> | null = null;
+    @state private _i18n: CalendarI18n | null = null;
     // 保存"今天"的日期，确保在切换视图时不会改变
     private readonly _today: Date;
 
@@ -104,6 +124,35 @@ export default class MonthView extends WebComponent {
                 console.error("Invalid user JSON:", value);
             }
         }
+    }
+
+    get locale(): string | undefined {
+        return this._locale ?? undefined;
+    }
+    set locale(value: string | undefined | null) {
+        this._locale = normalizeLocale(value) ?? null;
+    }
+
+    get messages(): Partial<CalendarMessages> | undefined {
+        return this._messages ?? undefined;
+    }
+    set messages(value: Partial<CalendarMessages> | string | undefined | null) {
+        this._messages = parseMessagesInput(value) ?? null;
+    }
+
+    get i18n(): CalendarI18n | undefined {
+        return this._i18n ?? undefined;
+    }
+    set i18n(value: CalendarI18n | undefined | null) {
+        this._i18n = parseI18nInput(value) ?? null;
+    }
+
+    private get resolvedI18n(): ResolvedCalendarI18n {
+        return resolveCalendarI18n({
+            locale: this._locale ?? undefined,
+            messages: this._messages ?? undefined,
+            i18n: this._i18n ?? undefined,
+        });
     }
 
     // ========== 私有属性 ==========
@@ -204,6 +253,12 @@ export default class MonthView extends WebComponent {
                     this.user = newValue;
                 }
                 break;
+            case "locale":
+                this.locale = newValue;
+                break;
+            case "messages":
+                this.messages = newValue;
+                break;
         }
     }
 
@@ -230,6 +285,16 @@ export default class MonthView extends WebComponent {
         if (userAttr) {
             this.user = userAttr;
         }
+
+        const localeAttr = this.getAttribute("locale");
+        if (localeAttr !== null) {
+            this.locale = localeAttr;
+        }
+
+        const messagesAttr = this.getAttribute("messages");
+        if (messagesAttr !== null) {
+            this.messages = messagesAttr;
+        }
     }
 
     // ========== Getters ==========
@@ -255,7 +320,7 @@ export default class MonthView extends WebComponent {
 
     private get weekDays() {
         // 从周日开始（标准日历格式）
-        return ["日", "一", "二", "三", "四", "五", "六"];
+        return this.resolvedI18n.getWeekdayNames();
     }
 
     // ========== 事件处理 ==========
@@ -409,12 +474,16 @@ export default class MonthView extends WebComponent {
 
     // ========== 渲染 ==========
     render() {
+        const i18n = this.resolvedI18n;
         return (
             <div class="month-view" key="month-view">
                 <div class="month-view-header" key="month-view-header">
-                    {this.weekDays.map((day) => {
+                    {this.weekDays.map((day, index) => {
                         return (
-                            <div class="month-view-day-header" key={day}>
+                            <div
+                                class="month-view-day-header"
+                                key={`month-day-header-${index}`}
+                            >
                                 {day}
                             </div>
                         );
@@ -544,8 +613,11 @@ export default class MonthView extends WebComponent {
                                             }
                                         >
                                             {isExpanded
-                                                ? "收起"
-                                                : `+${dayEvents.length - 3} 更多`}
+                                                ? i18n.t("collapse")
+                                                : i18n.t(
+                                                      "moreEvents",
+                                                      dayEvents.length - 3,
+                                                  )}
                                         </div>
                                     )}
                                 </div>

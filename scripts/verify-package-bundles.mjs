@@ -41,7 +41,7 @@ const PACKAGE_RULES = [
   },
   {
     dir: "packages/calendar",
-    maxBytes: 140_000,
+    maxBytes: 160_000,
     requiredImports: [
       "@wsxjs/wsx-core",
       "@calenderjs/date-time",
